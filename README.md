@@ -32,12 +32,14 @@ formatting toolbars, and granular access control.
   and Redirection (forward to another URL — great for pinned menu links).
 - **View counter** — every page tracks how many times it's been viewed,
   shown in the admin list and readable from PHP pages (`$page->view_count`).
+- **Title icon** — an optional FontAwesome icon before the title in the page
+  header, like on a tag's page or in Messages.
 - **Nested pages** — parent/child hierarchy with slash-based URLs and
   breadcrumbs.
 - **Pinned navigation** — pin any page into the forum's sidebar navigation
   menu (alongside *All Discussions*, *Members*, *Badges*…) with an optional
-  FontAwesome icon; pinned links follow the page-list order and respect each
-  page's visibility.
+  FontAwesome icon (the title icon unless you set another); pinned links
+  follow the page-list order and respect each page's visibility.
 - **Formatting toolbars** — context-aware buttons for the BBCode and
   Markdown editors.
 - **Live preview** — Raw / Preview toggle with syntax highlighting

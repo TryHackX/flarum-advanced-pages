@@ -122,6 +122,11 @@ class PageResource extends AbstractDatabaseResource
                 ->regex(self::SLUG_REGEX)
                 ->maxLength(200),
 
+            Schema\Str::make('icon')
+                ->writable()
+                ->nullable()
+                ->maxLength(100),
+
             // Raw source is exposed only to those who may edit pages: admins, or
             // holders of advancedPages.manage (page managers). Everyone else gets
             // only the rendered contentHtml. Managers need the raw content so an

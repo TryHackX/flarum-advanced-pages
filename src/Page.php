@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property string $title
  * @property string $slug
+ * @property string|null $icon
  * @property string $content
  * @property string $content_type
  * @property bool $is_published

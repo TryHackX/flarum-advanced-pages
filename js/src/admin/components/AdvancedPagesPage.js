@@ -3,6 +3,7 @@ import ExtensionPage from 'flarum/admin/components/ExtensionPage';
 import Button from 'flarum/common/components/Button';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Select from 'flarum/common/components/Select';
+import Icon from 'flarum/common/components/Icon';
 
 import EditPageModal from './EditPageModal';
 import SupportModal from './SupportModal';
@@ -417,6 +418,7 @@ export default class AdvancedPagesPage extends ExtensionPage {
       >
         <td className="AdvancedPages-title" style={depth ? { paddingLeft: depth * 24 + 12 + 'px' } : null}>
           {depth > 0 && <span className="AdvancedPages-treeMarker">└&nbsp;</span>}
+          {page.icon() && [<Icon name={page.icon()} />, ' ']}
           {page.title()}
         </td>
         <td className="AdvancedPages-slug">

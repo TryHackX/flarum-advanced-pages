@@ -42,6 +42,8 @@ tryhackx-advanced-pages:
       create_title: "创建页面"
       edit_title: "编辑页面"
       title_label: "标题"
+      icon_label: "标题图标（可选）"
+      icon_help: "显示在页面顶部标题前的 Font Awesome 类名，例如「fas fa-book」。留空则不显示图标。导航链接也会使用它，除非已单独设置图标。"
       slug_label: "URL 路径"
       parent_label: "父页面"
       parent_none: "— 无（顶级页面）—"
@@ -82,7 +84,7 @@ tryhackx-advanced-pages:
       pin_to_nav_label: "固定到侧边栏导航"
       pin_to_nav_help: "将此页面显示在论坛侧边栏导航中，与「全部讨论」「成员」等并列。顺序与页面列表一致，并遵循页面的可见范围。"
       pin_icon_label: "导航图标（可选）"
-      pin_icon_help: "导航链接使用的 Font Awesome 类名，例如「fas fa-book」或「far fa-file-alt」。留空则使用默认图标。"
+      pin_icon_help: "导航链接使用的 Font Awesome 类名，例如「fas fa-book」或「far fa-file-alt」。留空则使用标题图标；标题没有图标时使用默认图标。"
       pin_short_name_label: "导航简称（可选）"
       pin_short_name_help: "页面标题过长时，可设置较短的导航名称。留空则使用页面标题。"
 

@@ -9,6 +9,10 @@ export default class Page extends Model {
     return Model.attribute('slug').call(this);
   }
 
+  icon() {
+    return Model.attribute('icon').call(this);
+  }
+
   content() {
     return Model.attribute('content').call(this);
   }

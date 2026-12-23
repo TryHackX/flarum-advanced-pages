@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-12-24
+
+### Added
+- **An icon next to the page title** ([#3](https://github.com/TryHackX/flarum-advanced-pages/issues/3), asked for by
+  @JoZ3). A page can have a FontAwesome icon, shown before the title in the page header the way a tag's page or
+  Messages show theirs. The field *Title icon* is in the page editor, with a preview; left blank, the header looks
+  as before. The admin page list shows the icon too, and a page pinned to the navigation menu uses it for its link
+  unless the link has an icon of its own.
+
+### Upgrade notes
+- Run `php flarum migrate`: the pages table gets a new column, `icon`.
+
 ## [2.4.4] - 2026-12-23
 
 ### Fixed

@@ -42,6 +42,8 @@ tryhackx-advanced-pages:
       create_title: "Seite erstellen"
       edit_title: "Seite bearbeiten"
       title_label: "Titel"
+      icon_label: "Titelsymbol (optional)"
+      icon_help: "FontAwesome-Klasse, die im Seitenkopf vor dem Titel angezeigt wird, z. B. „fas fa-book“. Für kein Symbol das Feld leer lassen. Der Menü-Link verwendet es ebenfalls, sofern er kein eigenes Symbol hat."
       slug_label: "URL-Slug"
       parent_label: "Übergeordnete Seite"
       parent_none: "— Keine (Top-Ebene) —"
@@ -82,7 +84,7 @@ tryhackx-advanced-pages:
       pin_to_nav_label: "An das Navigationsmenü anheften"
       pin_to_nav_help: "Diese Seite als Link in der Seitenleiste des Forums anzeigen (neben „Alle Diskussionen“, „Mitglieder“ usw.). Angeheftete Seiten folgen derselben Reihenfolge wie die Seitenliste und berücksichtigen die Sichtbarkeit der jeweiligen Seite."
       pin_icon_label: "Menüsymbol (optional)"
-      pin_icon_help: "FontAwesome-Klasse für den Menü-Link, z. B. „fas fa-book“ oder „far fa-file-alt“. Für ein Standard-Symbol das Feld leer lassen."
+      pin_icon_help: "FontAwesome-Klasse für den Menü-Link, z. B. „fas fa-book“ oder „far fa-file-alt“. Leer lassen, um das Titelsymbol zu verwenden, oder ein Standard-Symbol, wenn der Titel keines hat."
       pin_short_name_label: "Kurzname (nicht erforderlich)"
       pin_short_name_help: "Eine kürzere Bezeichnung für das Menü, falls der Seitentitel zu lang ist. Lasse das Feld leer, um den Seitentitel zu verwenden."
 

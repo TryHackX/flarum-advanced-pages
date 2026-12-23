@@ -42,6 +42,8 @@ tryhackx-advanced-pages:
       create_title: "Tạo trang"
       edit_title: "Chỉnh sửa trang"
       title_label: "Tiêu đề"
+      icon_label: "Biểu tượng tiêu đề (không bắt buộc)"
+      icon_help: "Lớp FontAwesome hiển thị trước tiêu đề ở phần đầu trang, ví dụ \"fas fa-book\". Để trống nếu không muốn hiển thị biểu tượng. Liên kết menu cũng dùng biểu tượng này, trừ khi có biểu tượng riêng."
       slug_label: "Slug URL"
       parent_label: "Trang cha"
       parent_none: "— Không có (cấp cao nhất) —"
@@ -82,7 +84,7 @@ tryhackx-advanced-pages:
       pin_to_nav_label: "Ghim vào menu điều hướng"
       pin_to_nav_help: "Hiển thị trang này thành một liên kết trong thanh điều hướng bên của diễn đàn (cạnh Tất cả cuộc thảo luận, Thành viên, v.v.). Các trang được ghim đi theo đúng thứ tự của danh sách trang và tôn trọng mức hiển thị của từng trang."
       pin_icon_label: "Biểu tượng menu (không bắt buộc)"
-      pin_icon_help: "Lớp FontAwesome cho liên kết menu, ví dụ \"fas fa-book\" hoặc \"far fa-file-alt\". Để trống để dùng biểu tượng mặc định."
+      pin_icon_help: "Lớp FontAwesome cho liên kết menu, ví dụ \"fas fa-book\" hoặc \"far fa-file-alt\". Để trống để dùng biểu tượng tiêu đề, hoặc biểu tượng mặc định nếu tiêu đề không có."
       pin_short_name_label: "Tên rút gọn (không bắt buộc)"
       pin_short_name_help: "Một nhãn ngắn hơn cho menu, phòng khi tiêu đề trang quá dài. Để trống để dùng tiêu đề trang."
 

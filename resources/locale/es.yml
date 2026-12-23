@@ -42,6 +42,8 @@ tryhackx-advanced-pages:
       create_title: "Nueva página"
       edit_title: "Editar página"
       title_label: "Título"
+      icon_label: "Icono del título (opcional)"
+      icon_help: "Clase CSS de FontAwesome que se muestra delante del título en la cabecera de la página, por ejemplo: \"fas fa-book\". Déjelo en blanco para no mostrar ningún icono. El enlace del menú también lo usa, salvo que tenga uno propio."
       slug_label: "Identificador URL (Slug)"
       parent_label: "Página superior"
       parent_none: "— Ninguna (Nivel raíz) —"
@@ -82,7 +84,7 @@ tryhackx-advanced-pages:
       pin_to_nav_label: "Anclar en el menú de navegación"
       pin_to_nav_help: "Muestra la página como un acceso directo en la barra lateral del foro (junto a Discusiones, Usuarios, etc.). Hereda el orden establecido en el panel de páginas y respeta las restricciones de visibilidad."
       pin_icon_label: "Icono del menú (opcional)"
-      pin_icon_help: "Clase CSS de FontAwesome, por ejemplo: \"fas fa-book\" o \"far fa-file-alt\". Si lo deja en blanco, se asignará un icono genérico predeterminado."
+      pin_icon_help: "Clase CSS de FontAwesome, por ejemplo: \"fas fa-book\" o \"far fa-file-alt\". Si lo deja en blanco, se usará el icono del título o, si este no tiene, un icono genérico predeterminado."
       pin_short_name_label: "Nombre abreviado para el menú"
       pin_short_name_help: "Una etiqueta más compacta en caso de que el título principal resulte excesivamente largo. Si no se especifica, se empleará el título de la página."
 

@@ -2,6 +2,7 @@ import app from 'flarum/forum/app';
 import Page from 'flarum/common/components/Page';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Link from 'flarum/common/components/Link';
+import Icon from 'flarum/common/components/Icon';
 import addCodeToolbar from '../addCodeToolbar';
 import pageUrl from '../pageUrl';
 import hljs from '../../common/hljs';
@@ -282,11 +283,14 @@ export default class PageView extends Page {
   }
 
   hero() {
+    const icon = this.page && this.page.icon();
+
     return (
       <header className="Hero AdvancedPages-hero">
         <div className="container">
           <div className="containerNarrow">
             <h1 className="Hero-title">
+              {icon && [<Icon name={icon} />, ' ']}
               {this.page ? this.page.title() : app.translator.trans('tryhackx-advanced-pages.forum.page.loading')}
             </h1>
           </div>

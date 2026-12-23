@@ -4,6 +4,7 @@ import Button from 'flarum/common/components/Button';
 import Stream from 'flarum/common/utils/Stream';
 import ItemList from 'flarum/common/utils/ItemList';
 import Form from 'flarum/common/components/Form';
+import Icon from 'flarum/common/components/Icon';
 import { marked } from 'marked';
 import hljs from '../../common/hljs';
 
@@ -27,6 +28,7 @@ export default class EditPageModal extends FormModal {
 
     this.pageTitle = Stream(this.page.title() || '');
     this.pageSlug = Stream(this.page.slug() || '');
+    this.pageIcon = Stream(this.page.icon() || '');
     this.pageContent = Stream(this.page.content() || '');
     this.pageContentType = Stream(this.page.contentType() || 'html');
     this.pageIsPublished = Stream(this.page.isPublished() !== undefined ? this.page.isPublished() : false);
@@ -55,6 +57,7 @@ export default class EditPageModal extends FormModal {
       title: this.pageTitle(),
       content: this.pageContent(),
       slug: this.pageSlug(),
+      icon: this.pageIcon(),
       contentType: this.pageContentType(),
       isPublished: this.pageIsPublished(),
       isHidden: this.pageIsHidden(),
@@ -69,6 +72,10 @@ export default class EditPageModal extends FormModal {
       pinnedLabel: this.pagePinnedLabel(),
       redirectImmediate: this.pageRedirectImmediate(),
     });
+  }
+
+  iconName() {
+    return this.pageIcon().trim();
   }
 
   hasUnsavedChanges() {
@@ -197,6 +204,25 @@ export default class EditPageModal extends FormModal {
         />
       </div>,
       100
+    );
+
+    items.add(
+      'icon',
+      <div className="Form-group">
+        <label>{app.translator.trans('tryhackx-advanced-pages.admin.edit_page.icon_label')}</label>
+        <div className="AdvancedPages-iconField">
+          <span className="AdvancedPages-iconPreview">{this.iconName() && <Icon name={this.iconName()} />}</span>
+          <input
+            className="FormControl"
+            maxlength="100"
+            placeholder="fas fa-book"
+            value={this.pageIcon()}
+            oninput={(e) => this.pageIcon(e.target.value)}
+          />
+        </div>
+        <p className="helpText">{app.translator.trans('tryhackx-advanced-pages.admin.edit_page.icon_help')}</p>
+      </div>,
+      95
     );
 
     items.add(
@@ -373,7 +399,7 @@ export default class EditPageModal extends FormModal {
               <label>{app.translator.trans('tryhackx-advanced-pages.admin.edit_page.pin_icon_label')}</label>
               <input
                 className="FormControl"
-                placeholder="fas fa-book"
+                placeholder={this.iconName() || 'fas fa-book'}
                 value={this.pagePinnedIcon()}
                 oninput={(e) => this.pagePinnedIcon(e.target.value)}
               />
@@ -728,6 +754,7 @@ export default class EditPageModal extends FormModal {
     return {
       title: this.pageTitle(),
       slug: this.pageSlug(),
+      icon: this.iconName() || null,
       content: this.pageContent(),
       contentType: this.pageContentType(),
       isPublished: this.pageIsPublished(),

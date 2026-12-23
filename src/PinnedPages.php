@@ -4,6 +4,7 @@ namespace TryHackX\AdvancedPages;
 
 use Flarum\User\Guest;
 use Flarum\User\User;
+use Illuminate\Database\QueryException;
 
 /**
  * Resolves the pages an admin has pinned to the forum's index-sidebar navigation,
@@ -18,7 +19,7 @@ use Flarum\User\User;
 class PinnedPages
 {
     /** Columns needed to order the tree and render the nav links — never `content`. */
-    protected const COLUMNS = ['id', 'parent_id', 'position', 'title', 'slug', 'is_pinned', 'pinned_icon', 'pinned_label'];
+    protected const COLUMNS = ['id', 'parent_id', 'position', 'title', 'slug', 'icon', 'is_pinned', 'pinned_icon', 'pinned_label'];
 
     public function __construct(
         protected ?User $actor = null
@@ -50,7 +51,11 @@ class PinnedPages
         // No actor = the least-privileged viewer (a guest), never "every page".
         $query->whereVisibleTo($this->actor ?? new Guest());
 
-        $pages = $query->get(self::COLUMNS);
+        try {
+            $pages = (clone $query)->get(self::COLUMNS);
+        } catch (QueryException) {
+            $pages = $query->get(array_diff(self::COLUMNS, ['icon']));
+        }
 
         if ($pages->isEmpty()) {
             return [];
@@ -101,7 +106,7 @@ class PinnedPages
                     ? $page->pinned_label
                     : $page->title,
                 'slug' => $page->slug,
-                'icon' => $page->pinned_icon ?: null,
+                'icon' => $page->pinned_icon ?: ($page->icon ?: null),
             ];
         }
 
