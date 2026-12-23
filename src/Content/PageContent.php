@@ -65,6 +65,7 @@ class PageContent
         // normal single-resource document (incl. rendered contentHtml).
         return json_decode(
             $this->api
+                ->withoutErrorHandling()
                 ->withParentRequest($request)
                 ->get('/advanced-pages-by-slug/' . $slug)
                 ->getBody()
