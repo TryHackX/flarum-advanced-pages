@@ -1,122 +1,22 @@
-.AdvancedPagesContent {
-  padding: 20px 0;
-}
+@import 'editor';
 
-.AdvancedPages-header {
-  margin-bottom: 20px;
-}
-
-.AdvancedPages-treeMarker {
-  color: var(--muted-color);
-  opacity: 0.6;
-}
-
-// --- Drag-and-drop (reorder + nest) ---
-.AdvancedPages-row {
-  transition: background 0.15s ease, box-shadow 0.12s ease, opacity 0.12s ease;
-
-  td {
-    transition: background 0.15s ease, box-shadow 0.12s ease;
-  }
-}
-
-.AdvancedPages-dragHandle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 30px;
-  min-height: 30px;
-  margin-left: 4px;
-  color: var(--muted-color);
-  border-radius: 4px;
-  cursor: grab;
-  transition: color 0.15s ease, background 0.15s ease;
-
-  &:hover {
-    color: var(--text-color);
-    background: var(--control-bg);
-  }
-
-  &:active {
-    cursor: grabbing;
-  }
-}
-
-.AdvancedPages-row.is-dragging {
-  opacity: 0.35;
-}
-
-// Drop onto a row → it becomes the parent.
-.AdvancedPages-row.drop-into > td {
-  background: var(--control-bg);
-  box-shadow: inset 0 0 0 2px var(--primary-color);
-}
-
-// Drop above/below a row → reorder at the same level (a line marks the spot).
-.AdvancedPages-row.drop-before > td {
-  box-shadow: inset 0 3px 0 -1px var(--primary-color);
-}
-
-.AdvancedPages-row.drop-after > td {
-  box-shadow: inset 0 -3px 0 -1px var(--primary-color);
-}
-
-// Brief highlight on the row that was just moved.
-.AdvancedPages-row.just-moved > td {
-  animation: AdvancedPages-flash 0.7s ease;
-}
-
-@keyframes AdvancedPages-flash {
-  from { background: var(--primary-color); }
-  to { background: transparent; }
-}
-
-.AdvancedPages-iconField {
-  width: 100%;
+.AdvancedPages-listTop {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
 
   .FormControl {
     flex: 1;
-    min-width: 0;
+    min-width: 180px;
+    max-width: 360px;
   }
 }
 
-.AdvancedPages-iconPreview {
-  flex: 0 0 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--border-radius);
-  background: var(--control-bg);
-  color: var(--control-color);
-}
-
-.AdvancedPages-cssEditor {
-  margin-top: 8px;
-  font-family: 'Fira Code', 'Consolas', 'Monaco', monospace;
-  font-size: 12px;
-  line-height: 1.5;
-  white-space: pre;
-  tab-size: 2;
-}
-
-// The optional menu-icon / short-name fields, revealed when "Pin to navigation
-// menu" is on.
-.AdvancedPages-pinOptions {
-  margin-top: 8px;
-  padding-left: 24px;
-  border-left: 2px solid var(--control-bg);
-
-  .Form-group {
-    margin-bottom: 12px;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
+.AdvancedPages-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted-color);
 }
 
 .AdvancedPages-table {
@@ -131,738 +31,225 @@
   }
 
   th {
-    font-weight: 600;
     font-size: 12px;
+    font-weight: 600;
     text-transform: uppercase;
     color: var(--muted-color);
   }
+}
 
-  tr:hover td {
-    background: rgba(255, 255, 255, 0.04);
+.AdvancedPages-row {
+  > td {
+    transition: background 0.15s ease, box-shadow 0.12s ease;
+  }
+
+  &:hover > td {
+    background: var(--control-bg);
+  }
+
+  &.is-dragging {
+    opacity: 0.35;
+  }
+
+  &.drop-into > td {
+    background: var(--control-bg);
+    box-shadow: inset 0 2px 0 var(--primary-color), inset 0 -2px 0 var(--primary-color);
+  }
+
+  &.drop-before > td {
+    box-shadow: inset 0 2px 0 var(--primary-color);
+  }
+
+  &.drop-after > td {
+    box-shadow: inset 0 -2px 0 var(--primary-color);
+  }
+
+  &.just-moved > td {
+    animation: AdvancedPages-moved 0.7s ease;
   }
 }
 
-// On narrow screens the page table is wider than the viewport (type, status,
-// groups, views and action columns). Let it scroll horizontally instead of
-// squashing the columns unreadably. `display: block` turns the table into a
-// scroll container; `min-width` keeps it filling the panel on wider phones.
-@media (max-width: 767px) {
-  .AdvancedPages-table {
-    display: block;
-    width: 100%;
-    min-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch; // momentum scrolling on iOS
+@keyframes AdvancedPages-moved {
+  from {
+    background: var(--primary-color);
   }
 }
 
-.AdvancedPages-slug code {
-  font-size: 12px;
-  padding: 2px 6px;
-  background: var(--control-bg);
-  border-radius: 3px;
+.AdvancedPages-table .AdvancedPages-title {
+  padding-left: ~"calc(12px + var(--depth) * 26px)";
+
+  .Button {
+    display: flex;
+    gap: 8px;
+    padding: 0;
+    height: auto;
+    font-weight: 600;
+    text-align: left;
+    white-space: normal;
+    color: var(--text-color);
+
+    &:hover {
+      color: var(--link-color);
+    }
+
+    .icon {
+      margin-right: 7px;
+    }
+  }
+
+  a {
+    font-size: 12px;
+    color: var(--muted-color);
+    overflow-wrap: anywhere;
+  }
 }
 
-.AdvancedPages-badge {
+.AdvancedPages-type {
+  white-space: nowrap;
+
+  .icon {
+    width: 1.3em;
+    margin-right: 2px;
+    text-align: center;
+    color: var(--muted-color);
+  }
+}
+
+.AdvancedPages-chip {
   display: inline-block;
-  padding: 2px 8px;
-  border-radius: 3px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
+  margin: 2px 4px 2px 0;
+  padding: 2px 9px;
+  border-radius: 12px;
+  font-size: 12px;
+  white-space: nowrap;
+  background: var(--control-bg);
+  color: var(--control-color);
 
-  &--html {
-    background: #e3f2fd;
-    color: #1565c0;
+  .AdvancedPages-row:hover & {
+    background: var(--body-bg);
   }
+}
 
-  &--php {
-    background: #fce4ec;
-    color: #c62828;
-  }
+.AdvancedPages-row .AdvancedPages-chip--everyone {
+  background: var(--alert-success-bg);
+  color: var(--alert-success-color);
+}
 
-  &--text {
-    background: #f3e5f5;
-    color: #6a1b9a;
-  }
-
-  &--bbcode {
-    background: #e8f5e9;
-    color: #2e7d32;
-  }
-
-  &--markdown {
-    background: #fff3e0;
-    color: #e65100;
-  }
-
-  &--redirect {
-    background: #e0f2f1;
-    color: #00695c;
-  }
+.AdvancedPages-row .AdvancedPages-chip--draft,
+.AdvancedPages-row .AdvancedPages-chip--hidden {
+  background: var(--alert-bg);
+  color: var(--alert-color);
 }
 
 .AdvancedPages-views {
   white-space: nowrap;
-  color: var(--muted-color);
-  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 
-  i {
-    margin-right: 4px;
-    opacity: 0.7;
-  }
-}
-
-.AdvancedPages-status {
-  font-size: 12px;
-
-  &--published {
-    color: #2e7d32;
+  strong,
+  small {
+    display: block;
+    font-weight: normal;
   }
 
-  &--draft {
+  small {
     color: var(--muted-color);
-  }
-
-  &--hidden {
-    color: #f57f17;
-  }
-
-  &--restricted {
-    color: #e65100;
   }
 }
 
 .AdvancedPages-actions {
   white-space: nowrap;
-  // inline-flex + center so the drag handle lines up with the buttons instead of
-  // sitting on the text baseline. gap replaces the old per-button right margin.
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
 
   .Button {
-    min-height: 30px;
-    padding: 4px 10px;
+    margin-right: 4px;
+  }
+
+  .AdvancedPages-row:hover & .Button {
+    background: var(--body-bg);
   }
 }
 
-.AdvancedPages-empty {
-  text-align: center;
-  padding: 40px 20px !important;
+.AdvancedPages-dragHandle {
+  display: inline-block;
+  padding: 8px 10px;
   color: var(--muted-color);
+  cursor: grab;
+
+  &:hover {
+    color: var(--text-color);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  @media (hover: none) {
+    display: none;
+  }
 }
 
 .AdvancedPages-pagination {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  padding: 12px 0;
-  margin-top: 8px;
-}
-
-.AdvancedPages-paginationControls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.AdvancedPages-paginationInfo {
-  font-size: 13px;
+  gap: 12px;
+  padding: 14px 0;
   color: var(--muted-color);
-  min-width: 80px;
-  text-align: center;
-}
-
-.AdvancedPages-perPageSelect {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 
   .Select {
-    min-width: 70px;
+    margin-left: auto;
   }
 }
 
-.AdvancedPages-groupLabel {
-  display: inline-block;
-  padding: 2px 6px;
-  margin: 1px 2px;
-  border-radius: 3px;
-  font-size: 11px;
-  background: var(--control-bg);
-  color: var(--muted-color);
+@media @phone {
+  .AdvancedPages-table {
+    &,
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
 
-  &--all {
-    background: #e8f5e9;
-    color: #2e7d32;
-  }
-}
+    thead {
+      display: none;
+    }
 
-.AdvancedPages-groupCheckboxes {
-  .checkbox {
-    display: inline-block;
-    margin-right: 15px;
-  }
-}
+    tr {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--control-bg);
+    }
 
-.AdvancedPages-contentEditor {
-  font-family: 'Fira Code', 'Consolas', 'Monaco', monospace;
-  font-size: 13px;
-  line-height: 1.5;
-  tab-size: 4;
-  resize: vertical;
-  min-height: 300px;
-  width: 100%;
-}
+    td {
+      padding: 3px 0;
+      border: 0;
+    }
 
-@media (min-width: 768px) {
-  .EditPageModal.Modal {
-    margin-top: 30px !important;
-    margin-bottom: 30px !important;
-    max-height: ~"calc(100vh - 60px)";
-    display: flex;
-    flex-direction: column;
-  }
+    .AdvancedPages-title {
+      padding-left: ~"calc(var(--depth) * 16px)";
+    }
 
-  .EditPageModal .Modal-content {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    max-height: ~"calc(100vh - 60px)";
-    margin: 0;
-    width: 100%;
-  }
-
-  // Flarum's FormModal nests the content as .Modal-content > form >
-  // (.Modal-header + .Modal-body), so the scroll and the pinned header belong on
-  // the form's children — not on the form itself. Make the form the flex column
-  // and let the body scroll under a header that stays put.
-  .EditPageModal form {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .EditPageModal .Modal-header,
-  .EditPageModal .Modal-alert {
-    flex-shrink: 0;
-  }
-
-  .EditPageModal .Modal-body {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-  }
-}
-
-.EditPageModal .Modal-body .Form .Form-group.Form-controls {
-  display: block;
-  text-align: center;
-
-  .Button {
-    margin: 0 5px;
-  }
-}
-
-// Flarum's .FormControl forces a fixed height: 36px. On <select> menus that
-// content box is too short for the line, clipping the descenders of letters
-// (the tails of "g"/"p"/"y" in e.g. the Parent Page options). Let the selects
-// grow to fit their text instead, keeping the same minimum height.
-.EditPageModal select.FormControl {
-  height: auto;
-  min-height: 36px;
-  line-height: 1.4;
-  padding-top: 6px;
-  padding-bottom: 6px;
-}
-
-.AdvancedPages-visibilityGroup {
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
-
-  .checkbox {
-    margin: 0;
-  }
-}
-
-.AdvancedPages-editorToolbar {
-  padding: 6px;
-  background: var(--control-bg);
-  border: 1px solid var(--control-bg);
-  border-bottom: none;
-  border-radius: 4px 4px 0 0;
-  text-align: center;
-  width: 100%;
-
-  .Button {
-    padding: 4px 8px;
-    min-width: 32px;
-    font-size: 13px;
-  }
-
-  + .AdvancedPages-contentEditor,
-  + .AdvancedPages-codeEditor,
-  + .AdvancedPages-markdownPreview {
-    border-radius: 0 0 4px 4px;
-  }
-}
-
-.AdvancedPages-toolbarButtons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 8px 12px;
-
-  + .AdvancedPages-previewToggle {
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-  }
-}
-
-.AdvancedPages-toolbarGroup {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  white-space: nowrap;
-}
-
-.AdvancedPages-toolbarLastRow {
-  display: flex;
-  gap: 12px;
-}
-
-.AdvancedPages-emojiWrapper {
-  position: relative;
-  display: inline-flex;
-}
-
-.AdvancedPages-emojiPicker {
-  position: fixed;
-  z-index: 1100;
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 2px;
-  padding: 8px;
-  background: var(--body-bg);
-  border: 1px solid var(--control-bg);
-  border-radius: 4px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-  width: 340px;
-  max-height: 240px;
-  overflow-y: auto;
-}
-
-.AdvancedPages-emojiBtn {
-  background: none;
-  border: none;
-  font-size: 18px;
-  padding: 3px;
-  cursor: pointer;
-  border-radius: 4px;
-  line-height: 1;
-  text-align: center;
-
-  &:hover {
-    background: var(--control-bg);
-  }
-}
-
-.AdvancedPages-previewToggle {
-  display: inline-flex;
-  gap: 4px;
-
-  .Button {
-    padding: 4px 10px;
-    font-size: 12px;
-  }
-
-  .Button.active {
-    background: var(--primary-color);
-    color: #fff;
-  }
-}
-
-.AdvancedPages-markdownPreview {
-  border: 1px solid var(--control-bg);
-  border-radius: 4px;
-  padding: 15px;
-  min-height: 300px;
-  min-width: 100%;
-  line-height: 1.7;
-  font-size: 14px;
-  background: var(--body-bg);
-  overflow-y: auto;
-
-  h1, h2, h3, h4, h5, h6 {
-    margin-top: 1em;
-    margin-bottom: 0.5em;
-  }
-
-  p {
-    margin-bottom: 0.8em;
-  }
-
-  pre {
-    background: var(--control-bg);
-    padding: 12px;
-    border-radius: 4px;
-    overflow-x: auto;
-  }
-
-  code {
-    font-family: 'Fira Code', 'Consolas', monospace;
-    font-size: 0.9em;
-  }
-
-  blockquote {
-    border-left: 3px solid var(--muted-color);
-    padding-left: 15px;
-    margin: 0;
-    color: var(--muted-color);
-  }
-
-  blockquote, details, pre, ul, ol, table, div[style*="text-align"] {
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-
-  details + details,
-  details + pre,
-  pre + details,
-  pre + pre,
-  blockquote + blockquote,
-  blockquote + details,
-  details + blockquote,
-  blockquote + pre,
-  pre + blockquote {
-    margin-top: 8px;
-  }
-
-  th {
-    background: var(--control-bg);
-  }
-
-  .AdvancedPages-spoiler {
-    border: 1px solid var(--control-bg);
-    border-radius: 6px;
-    overflow: hidden;
-
-    summary {
-      cursor: pointer;
-      padding: 10px 15px;
-      background: var(--control-bg);
-      font-weight: 600;
-      user-select: none;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      list-style: none;
-
-      &::-webkit-details-marker {
-        display: none;
-      }
-
-      &:hover {
-        opacity: 0.85;
-      }
+    .AdvancedPages-type,
+    .AdvancedPages-visibility {
+      display: inline-block;
+      margin-right: 12px;
     }
   }
 
-  .AdvancedPages-spoilerIcon {
-    font-size: 14px;
-    opacity: 0.7;
+  .AdvancedPages-row:hover > td {
+    background: none;
   }
 
-  .AdvancedPages-spoilerContent {
-    padding: 12px 15px;
-  }
-}
-
-.AdvancedPages-codeEditor {
-  border: 1px solid var(--control-bg);
-  border-radius: 4px;
-  width: 100%;
-  min-width: 100%;
-
-  .cm-editor {
-    border-radius: 4px;
-    min-width: 100%;
-  }
-
-  .cm-focused {
-    outline: none;
+  .AdvancedPages-views strong,
+  .AdvancedPages-views small {
+    display: inline-block;
+    margin-right: 10px;
   }
 }
 
-.AdvancedPages-editorToolbar + .AdvancedPages-codeEditor {
-  border-radius: 0 0 4px 4px;
-
-  .cm-editor {
-    border-radius: 0 0 4px 4px;
-  }
+.AdvancedPages-support .icon {
+  color: #e74c3c;
 }
 
-.EditPageModal .AdvancedPages-contentEditor {
-  width: 100%;
-  min-width: 100%;
-}
-
-.Alert--warning {
-  background: #fff3e0;
-  color: #e65100;
-  border: 1px solid #ffcc02;
-  padding: 10px 15px;
-  border-radius: 4px;
-}
-
-.AdvancedPages-settings {
-  margin-top: 30px;
-  padding-top: 20px;
-  border-top: 1px solid var(--control-bg);
-
-  h3 {
-    margin: 0 0 5px;
-  }
-
-  .helpText {
-    color: var(--muted-color);
-    font-size: 13px;
-    margin-bottom: 15px;
-  }
-}
-
-.AdvancedPages-settingsGrid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 30px;
-  margin-bottom: 15px;
-}
-
-.AdvancedPages-confirmOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1200;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.AdvancedPages-confirmBox {
-  background: var(--body-bg);
-  border: 1px solid var(--control-bg);
-  border-radius: 8px;
-  padding: 24px;
-  max-width: 400px;
-  width: 90%;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
-
-  h3 {
-    margin: 0 0 10px;
-    font-size: 16px;
-  }
-
-  p {
-    margin: 0 0 20px;
-    color: var(--muted-color);
-    font-size: 14px;
-  }
-}
-
-.AdvancedPages-confirmActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.AdvancedPages-support {
-  text-align: center;
-
-  .Button .icon {
-    color: #e74c3c;
-  }
-}
-
-.SupportModal .Modal-body {
-  padding: 20px 24px;
-}
-
-.SupportModal-description {
-  color: var(--muted-color);
-  font-size: 14px;
-  line-height: 1.6;
-  margin: 0 0 20px;
-  text-align: center;
-}
-
-.SupportModal-wallets {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.SupportModal-wallet {
-  border: 1px solid var(--control-bg);
-  border-radius: 8px;
-  padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.SupportModal-walletHeader {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  font-size: 14px;
-  margin-bottom: 8px;
-
-  i {
-    font-size: 18px;
-  }
-}
-
-.SupportModal-walletAddress {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  code {
-    flex: 1;
-    font-size: 11px;
-    padding: 6px 10px;
-    background: var(--control-bg);
-    border-radius: 4px;
-    word-break: break-all;
-    line-height: 1.4;
-    font-family: 'Fira Code', 'Consolas', monospace;
-    user-select: all;
-  }
-}
-
-.SupportModal-copyBtn {
-  flex-shrink: 0;
-  min-width: 34px;
-  min-height: 34px;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  transition: background 0.2s, color 0.2s;
-
-  &--copied {
-    color: #2e7d32 !important;
-    background: rgba(46, 125, 50, 0.12) !important;
-  }
-}
-
-.SupportModal-thanks {
-  text-align: center;
-  color: var(--muted-color);
-  font-size: 13px;
-  margin: 16px 0 0;
-  font-style: italic;
-}
-
-.AdvancedPages-toolbarButtons.disabled {
-  opacity: 0.4;
-  pointer-events: none;
-}
-
-.AdvancedPages-markdownPreview {
-  .hljs {
-    color: #abb2bf;
-    background: transparent;
-  }
-
-  pre {
-    background: #282c34;
-  }
-
-  .hljs-comment,
-  .hljs-quote {
-    color: #5c6370;
-    font-style: italic;
-  }
-
-  .hljs-doctag,
-  .hljs-keyword,
-  .hljs-formula {
-    color: #c678dd;
-  }
-
-  .hljs-section,
-  .hljs-name,
-  .hljs-selector-tag,
-  .hljs-deletion,
-  .hljs-subst {
-    color: #e06c75;
-  }
-
-  .hljs-literal {
-    color: #56b6c2;
-  }
-
-  .hljs-string,
-  .hljs-regexp,
-  .hljs-addition,
-  .hljs-attribute,
-  .hljs-meta .hljs-string {
-    color: #98c379;
-  }
-
-  .hljs-attr,
-  .hljs-variable,
-  .hljs-template-variable,
-  .hljs-type,
-  .hljs-selector-class,
-  .hljs-selector-attr,
-  .hljs-selector-pseudo,
-  .hljs-number {
-    color: #d19a66;
-  }
-
-  .hljs-symbol,
-  .hljs-bullet,
-  .hljs-link,
-  .hljs-meta,
-  .hljs-selector-id,
-  .hljs-title {
-    color: #61aeee;
-  }
-
-  .hljs-built_in,
-  .hljs-title.class_,
-  .hljs-class .hljs-title {
-    color: #e6c07b;
-  }
-
-  .hljs-emphasis {
-    font-style: italic;
-  }
-
-  .hljs-strong {
-    font-weight: bold;
-  }
-
-  .hljs-link {
-    text-decoration: underline;
-  }
-}
-
-// Core's "Reset extension settings" modal renders its Cancel button as a plain
-// borderless Button, which looks out of place under dark themes. Give it the
-// standard control look here, scoped to that core modal — this replaces the old
-// document-wide MutationObserver that tagged the button at runtime.
 .ResetExtensionSettingsModal .Form-controls .Button:not(.Button--primary):not(.Button--danger) {
   background: var(--control-bg);
   color: var(--control-color);
 }
-

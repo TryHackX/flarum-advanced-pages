@@ -1,28 +1,11 @@
+@import 'editor';
+
 .AdvancedPages-page {
   min-height: 50vh;
-}
 
-.AdvancedPages-breadcrumbs {
-  margin-bottom: 16px;
-  font-size: 14px;
-  color: var(--muted-color);
-}
-
-.AdvancedPages-breadcrumbSep {
-  margin: 0 6px;
-  opacity: 0.5;
-}
-
-.AdvancedPages-breadcrumbCurrent {
-  color: var(--text-color);
-  font-weight: 600;
-}
-
-// When breadcrumbs are shown they already provide the spacing under the hero,
-// so the content below them doesn't also need its full top padding — otherwise
-// the breadcrumb margin and the content padding stack into an oversized gap.
-.AdvancedPages-breadcrumbs + .AdvancedPages-content {
-  padding-top: 8px;
+  .Page-main > .container {
+    padding-top: 20px;
+  }
 }
 
 .AdvancedPages-hero {
@@ -37,8 +20,123 @@
   }
 }
 
+.AdvancedPages-breadcrumbs {
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: var(--muted-color);
+
+  + .AdvancedPages-content {
+    padding-top: 0;
+  }
+}
+
+.AdvancedPages-breadcrumbSep {
+  margin: 0 6px;
+  opacity: 0.5;
+}
+
+.AdvancedPages-breadcrumbCurrent {
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.AdvancedPages-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+  padding: 8px 8px 8px 14px;
+  border-radius: var(--border-radius);
+  background: var(--control-bg);
+  color: var(--control-color);
+
+  ul {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .icon {
+    margin-right: 4px;
+  }
+
+  .Button {
+    background: var(--body-bg);
+  }
+}
+
+.AdvancedPages-bar--limited {
+  background: var(--alert-bg);
+  color: var(--alert-color);
+}
+
+.AdvancedPages-notFound {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted-color);
+}
+
+.AdvancedPages-spoilerBox() {
+  border: 1px solid var(--control-bg);
+  border-radius: 6px;
+  margin: 0.8em 0;
+  overflow: hidden;
+
+  summary {
+    cursor: pointer;
+    padding: 10px 15px;
+    background: var(--control-bg);
+    font-weight: 600;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      opacity: 0.85;
+    }
+  }
+
+  .AdvancedPages-spoilerIcon {
+    font-size: 14px;
+    opacity: 0.7;
+  }
+
+  .AdvancedPages-spoilerContent {
+    padding: 12px 15px;
+  }
+}
+
+.Post-body .AdvancedPages-spoiler {
+  .AdvancedPages-spoilerBox();
+}
+
+.Post-body .AdvancedPages-table p:last-child {
+  margin-bottom: 0;
+}
+
+.AdvancedPages-spoilerLocked {
+  color: var(--muted-color);
+  font-style: italic;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
 .AdvancedPages-content {
-  padding: 30px 0;
+  padding: 10px 0 30px;
+  overflow-wrap: anywhere;
 
   .AdvancedPages-textContent {
     line-height: 1.7;
@@ -60,17 +158,19 @@
     h1, h2, h3, h4, h5, h6 {
       margin-top: 1.5em;
       margin-bottom: 0.5em;
+      scroll-margin-top: ~"calc(var(--header-height) + 20px)";
     }
 
-    // A leading heading shouldn't stack its top margin on top of the content's
-    // padding — that opens an oversized gap under the hero (and below the
-    // breadcrumbs when present). Drop the very first block's top margin.
     > :first-child {
       margin-top: 0;
     }
 
     p {
       margin-bottom: 1em;
+    }
+
+    :is(blockquote, th, td, .AdvancedPages-spoilerContent) p:last-child {
+      margin-bottom: 0;
     }
 
     img {
@@ -101,8 +201,6 @@
       padding: 15px;
       border-radius: 4px;
       overflow: auto;
-      // Cap tall code blocks and scroll inside, mirroring how posts render code
-      // (escaped so LESS emits CSS max() instead of evaluating it at compile time).
       max-height: ~"max(50vh, 250px)";
       margin: 1em 0;
     }
@@ -141,205 +239,288 @@
     }
 
     .AdvancedPages-spoiler {
-      border: 1px solid var(--control-bg);
-      border-radius: 6px;
-      margin: 0.8em 0;
-      overflow: hidden;
-
-      summary {
-        cursor: pointer;
-        padding: 10px 15px;
-        background: var(--control-bg);
-        font-weight: 600;
-        user-select: none;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        list-style: none;
-
-        &::-webkit-details-marker {
-          display: none;
-        }
-
-        &:hover {
-          opacity: 0.85;
-        }
-      }
+      .AdvancedPages-spoilerBox();
     }
-
-    .AdvancedPages-spoilerIcon {
-      font-size: 14px;
-      opacity: 0.7;
-    }
-
-    .AdvancedPages-spoilerContent {
-      padding: 12px 15px;
-    }
-
-    .AdvancedPages-spoilerLocked {
-      color: var(--muted-color);
-      font-style: italic;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0;
-    }
-
-    .AdvancedPages-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 0.8em 0;
-
-      th, td {
-        padding: 8px 12px;
-        border: 1px solid var(--control-bg);
-        text-align: left;
-      }
-
-      th {
-        font-weight: 600;
-        background: var(--control-bg);
-      }
-    }
-  }
-
-  .AdvancedPages-renderError {
-    background: #fce4ec;
-    color: #c62828;
-    padding: 20px;
-    border-radius: 4px;
-    text-align: center;
-    margin: 20px 0;
   }
 }
 
-.AdvancedPages-notFound {
-  text-align: center;
-  padding: 60px 20px;
-  color: var(--muted-color);
-
-  h2 {
-    font-size: 24px;
-    margin-bottom: 10px;
+.AdvancedPages-content table,
+.Post-body .AdvancedPages-table {
+  @media @phone {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-wrap: normal;
   }
 }
 
-// Spoiler styles for forum posts (when replace_forum_spoiler is enabled)
-.Post-body .AdvancedPages-spoiler {
+.AdvancedPages-content .AdvancedPages-htmlContent,
+.AdvancedPages-content .AdvancedPages-bbcodeContent,
+.AdvancedPages-content .AdvancedPages-markdownContent,
+.AdvancedPages-content .AdvancedPages-phpContent {
+  .AdvancedPages-anchor {
+    margin-left: 0.4em;
+    font-size: 0.65em;
+    color: var(--muted-color);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+
+    &:focus-visible,
+    &.is-copied {
+      opacity: 1;
+    }
+  }
+
+  :is(h1, h2, h3):hover .AdvancedPages-anchor {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .AdvancedPages-anchor {
+      opacity: 0.6;
+    }
+  }
+}
+
+.AdvancedPages-toc {
+  margin-bottom: 8px;
   border: 1px solid var(--control-bg);
-  border-radius: 6px;
-  margin: 0.8em 0;
-  overflow: hidden;
+  border-radius: var(--border-radius);
 
   summary {
-    cursor: pointer;
     padding: 10px 15px;
-    background: var(--control-bg);
     font-weight: 600;
-    user-select: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    cursor: pointer;
     list-style: none;
 
     &::-webkit-details-marker {
       display: none;
     }
 
-    &:hover {
-      opacity: 0.85;
+    .icon {
+      margin-right: 4px;
+      color: var(--muted-color);
     }
   }
 
-  .AdvancedPages-spoilerIcon {
-    font-size: 14px;
-    opacity: 0.7;
+  &[open] summary {
+    border-bottom: 1px solid var(--control-bg);
   }
 
-  .AdvancedPages-spoilerContent {
-    padding: 12px 15px;
+  ol {
+    margin: 0;
+    padding: 10px 15px 12px;
+    list-style: none;
+  }
+
+  @media (min-width: 992px) {
+    ol {
+      columns: 2;
+      column-gap: 40px;
+    }
   }
 }
 
-.hljs {
-  color: #abb2bf;
-  background: #282c34;
+.AdvancedPages-tocCount {
+  margin-left: 4px;
+  font-weight: normal;
+  color: var(--muted-color);
 }
 
-.hljs-comment,
-.hljs-quote {
-  color: #5c6370;
-  font-style: italic;
+.AdvancedPages-tocItem {
+  break-inside: avoid;
+  padding: 3px 0;
+  line-height: 1.5;
 }
 
-.hljs-doctag,
-.hljs-keyword,
-.hljs-formula {
-  color: #c678dd;
+.AdvancedPages-tocItem--1 {
+  padding-left: 18px;
 }
 
-.hljs-section,
-.hljs-name,
-.hljs-selector-tag,
-.hljs-deletion,
-.hljs-subst {
-  color: #e06c75;
+.AdvancedPages-tocItem--2 {
+  padding-left: 36px;
 }
 
-.hljs-literal {
-  color: #56b6c2;
+.AdvancedPages-navigation {
+  padding-bottom: 30px;
+
+  a:hover {
+    text-decoration: none;
+  }
 }
 
-.hljs-string,
-.hljs-regexp,
-.hljs-addition,
-.hljs-attribute,
-.hljs-meta .hljs-string {
-  color: #98c379;
+.AdvancedPages-card() {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 12px 16px;
+  border-radius: var(--border-radius);
+  background: var(--control-bg);
+  color: var(--text-color);
+  transition: box-shadow 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--primary-color);
+  }
+
+  .icon {
+    flex: none;
+    width: 1.3em;
+    text-align: center;
+    color: var(--muted-color);
+  }
+
+  span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }
 
-.hljs-attr,
-.hljs-variable,
-.hljs-template-variable,
-.hljs-type,
-.hljs-selector-class,
-.hljs-selector-attr,
-.hljs-selector-pseudo,
-.hljs-number {
-  color: #d19a66;
+.AdvancedPages-subpages {
+  h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(~"min(240px, 100%)", 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    .AdvancedPages-card();
+  }
+
+  + .AdvancedPages-siblings {
+    margin-top: 20px;
+  }
 }
 
-.hljs-symbol,
-.hljs-bullet,
-.hljs-link,
-.hljs-meta,
-.hljs-selector-id,
-.hljs-title {
-  color: #61aeee;
+.AdvancedPages-siblings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+
+  small {
+    display: block;
+    color: var(--muted-color);
+  }
+
+  @media @phone {
+    grid-template-columns: 1fr;
+  }
 }
 
-.hljs-built_in,
-.hljs-title.class_,
-.hljs-class .hljs-title {
-  color: #e6c07b;
+.AdvancedPages-sibling {
+  .AdvancedPages-card();
 }
 
-.hljs-emphasis {
-  font-style: italic;
+.AdvancedPages-sibling--next {
+  grid-column: -2;
+  flex-direction: row-reverse;
+  text-align: right;
 }
 
-.hljs-strong {
-  font-weight: bold;
+.SearchModal .AdvancedPages-searchResult {
+  > a {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    white-space: normal;
+  }
 }
 
-.hljs-link {
-  text-decoration: underline;
+.AdvancedPages-searchExcerpt {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted-color);
+  overflow-wrap: anywhere;
 }
 
-// --- Code block Select / Copy toolbar ----------------------------------------
-// Shared by Advanced Pages content and (when enabled) forum posts. The <pre> is
-// wrapped so the toolbar can stay at the top-right while the code scrolls inside
-// a capped-height block.
+.AdvancedPages-content {
+  .hljs {
+    color: #abb2bf;
+    background: #282c34;
+  }
+
+  .hljs-comment,
+  .hljs-quote {
+    color: #5c6370;
+    font-style: italic;
+  }
+
+  .hljs-doctag,
+  .hljs-keyword,
+  .hljs-formula {
+    color: #c678dd;
+  }
+
+  .hljs-section,
+  .hljs-name,
+  .hljs-selector-tag,
+  .hljs-deletion,
+  .hljs-subst {
+    color: #e06c75;
+  }
+
+  .hljs-literal {
+    color: #56b6c2;
+  }
+
+  .hljs-string,
+  .hljs-regexp,
+  .hljs-addition,
+  .hljs-attribute,
+  .hljs-meta .hljs-string {
+    color: #98c379;
+  }
+
+  .hljs-attr,
+  .hljs-variable,
+  .hljs-template-variable,
+  .hljs-type,
+  .hljs-selector-class,
+  .hljs-selector-attr,
+  .hljs-selector-pseudo,
+  .hljs-number {
+    color: #d19a66;
+  }
+
+  .hljs-symbol,
+  .hljs-bullet,
+  .hljs-link,
+  .hljs-meta,
+  .hljs-selector-id,
+  .hljs-title {
+    color: #61aeee;
+  }
+
+  .hljs-built_in,
+  .hljs-title.class_,
+  .hljs-class .hljs-title {
+    color: #e6c07b;
+  }
+
+  .hljs-emphasis {
+    font-style: italic;
+  }
+
+  .hljs-strong {
+    font-weight: bold;
+  }
+
+  .hljs-link {
+    text-decoration: underline;
+  }
+}
+
 .AdvancedPages-codeWrap {
   position: relative;
 }
@@ -347,8 +528,6 @@
 .AdvancedPages-codeToolbar {
   position: absolute;
   top: 6px;
-  // Default; JS overrides `right` per-block so the toolbar clears the vertical
-  // scrollbar (which lives on the <pre> on pages but the <code> on forum posts).
   right: 6px;
   display: flex;
   gap: 4px;
@@ -383,9 +562,23 @@
   }
 }
 
-// Landing redirect page: a big "You will be redirected in N s…" countdown on top,
-// then the destination link (a manual fallback, never a required click). It
-// forwards automatically when the countdown reaches zero.
+@media (hover: none) {
+  .AdvancedPages-codeToolbar {
+    opacity: 1;
+  }
+
+  .AdvancedPages-codeBtn {
+    font-size: 13px;
+    padding: 5px 10px;
+    color: var(--text-color);
+  }
+
+  .AdvancedPages-content .AdvancedPages-codeWrap pre,
+  .Post-body .AdvancedPages-codeWrap pre {
+    padding-top: 44px;
+  }
+}
+
 .AdvancedPages-redirect {
   text-align: center;
   padding: 32px 0;
@@ -411,4 +604,13 @@
     word-break: break-all;
     color: var(--muted-color);
   }
+}
+
+.AdvancedPages-renderError {
+  background: var(--alert-error-bg);
+  color: var(--alert-error-color);
+  padding: 20px;
+  border-radius: var(--border-radius);
+  text-align: center;
+  margin: 20px 0;
 }

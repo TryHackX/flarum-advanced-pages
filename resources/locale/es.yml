@@ -11,15 +11,11 @@ tryhackx-advanced-pages:
     pages:
       create_button: "Nueva página"
       title_column: "Título"
-      slug_column: "URL amigable"
       type_column: "Tipo"
-      status_column: "Estado"
-      groups_column: "Grupos"
       views_column: "Visitas"
       actions_column: "Acciones"
       everyone: "Todos"
       edit_button: "Editar"
-      published: "Publicada"
       draft: "Borrador"
       hidden: "Oculta"
       restricted: "Acceso restringido (requiere sesión)"
@@ -27,14 +23,9 @@ tryhackx-advanced-pages:
       drag_hint: "Arrastrar para reordenar — suelte sobre una página para anidarla como subpágina"
 
     settings:
-      title: "Configuración de BBCode"
-      bbcode_help: "Activa o desactiva etiquetas BBCode personalizadas para renderizar páginas. Los cambios requieren limpiar el caché del formateador (php flarum cache:clear)."
       bbcode_table: "[table] [tr] [th] [td] — Tablas"
       bbcode_spoiler: "[spoiler] — Contenido oculto"
       bbcode_center: "[center] — Centrar texto"
-      bbcode_url: "[url] — Analizador de URL avanzado (admite enlaces rechazados por defecto en Flarum)"
-      forum_title: "Integración con el foro"
-      forum_help: "Personalizar la visualización de spoilers en los mensajes. Requiere vaciar la caché del formateador (php flarum cache:clear)."
       replace_forum_spoiler: "Usar spoiler de Advanced Pages en lugar del predeterminado de Flarum (details/summary)"
       code_buttons_in_posts: "Añadir botones de selección y copiado rápido en bloques de código de las publicaciones"
 
@@ -53,14 +44,14 @@ tryhackx-advanced-pages:
       type_redirect: "Redirección"
       content_label: "Contenido"
       redirect_url_label: "URL de destino"
-      redirect_url_help: "Indica el destino al que se enviará a los visitantes. Use una dirección web absoluta (ej. https://ejemplo.com) o una ruta relativa interna (ej. /tags). Si fija la página en el menú de navegación, los clics quedarán registrados."
+      redirect_url_help: "Indica el destino al que se enviará a los visitantes. Use una dirección web completa (ej. https://ejemplo.com) o una ruta de este foro (ej. /tags). Fije la página para añadirla como enlace en el menú de navegación."
       redirect_immediate_label: "Redirección inmediata"
-      redirect_immediate_help: "Activado: el visitante es redirigido de forma instantánea mediante una cabecera HTTP real. Desactivado: la página se muestra un instante antes de efectuar el salto automático. En ambos supuestos la visita computa en las estadísticas."
+      redirect_immediate_help: "Desactivado: la página muestra un enlace y una cuenta atrás de {seconds} segundos y después redirige sola."
       is_published_label: "Publicado"
       is_hidden_label: "Oculta (accesible únicamente para administradores)"
       is_restricted_label: "Protegida (exige iniciar sesión)"
       visible_groups_label: "Grupos con acceso"
-      visible_groups_help: "Manténgalo todo seleccionado para visibilidad pública general. Desmarque grupos específicos para limitar permisos. Los administradores conservarán acceso permanente."
+      visible_groups_help: "Los administradores siempre tienen acceso."
       raw: "Código fuente"
       preview: "Vista previa"
       meta_description_label: "Descripción para motores de búsqueda (Meta SEO)"
@@ -74,8 +65,8 @@ tryhackx-advanced-pages:
       discard_button: "Descartar cambios"
       keep_editing_button: "Seguir editando"
       newline_mode_label: "Tratamiento de saltos de línea"
-      newline_flarum: "Flarum (estándar — los saltos múltiples equivalen a una única separación)"
-      newline_preserve: "Conservar formato (respeta cada salto de línea introducido)"
+      newline_flarum: "Flarum (estándar: cada salto de línea parte el texto y varias líneas vacías dan una sola separación)"
+      newline_preserve: "Conservar (se mantiene cada línea vacía)"
       php_warning: "Las páginas PHP ejecutan lógica directamente en el servidor. Emplee esta opción únicamente si domina los aspectos de seguridad. Los errores se registran en los registros del sistema, nunca se exponen al visitante."
       allow_scripts_label: "Permitir ejecución de scripts en esta página"
       allow_scripts_help: "Controla el comportamiento de etiquetas script (desactivado por defecto): inhabilitadas no surten efecto; habilitadas ejecutan scripts internos y externos en el navegador de cada usuario. Advertencia: esto no constituye un entorno aislado (sandbox); el código HTML nativo puede ejecutar JavaScript por otros medios (como atributos onerror). Publique exclusivamente páginas de absoluta confianza."
@@ -90,10 +81,6 @@ tryhackx-advanced-pages:
 
     support:
       button: "Contribuir al desarrollo"
-      title: "Apoyar el proyecto"
-      description: "Si esta extensión le resulta de utilidad, considere respaldar su mantenimiento mediante una donación voluntaria. Cada aporte ayuda a mantener el proyecto activo y actualizado."
-      copy: "Copiar dirección"
-      thanks: "¡Le agradecemos su colaboración!"
 
   forum:
     code:

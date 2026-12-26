@@ -5,6 +5,66 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.0] - 2026-12-26
+
+Needs Flarum 2.1.
+
+### Security
+- **PHP pages can be locked in `config.php`**: `'advancedPages' => ['php' => 'locked']` lets them run, but nobody can write or change their code in the panel. `off` stops them.
+- The preview is a frame where no script runs, and its styles stay inside.
+- Breadcrumbs no longer tell readers the titles of draft, hidden or restricted pages above.
+- A person who may only create pages can no longer pin them to the menu, change their order or add CSS, and what they save waits for approval (can be turned off).
+
+### Added
+- **The editor on the forum.** People with permission find *New Page* in the menu of their account and *Edit* on their pages.
+- **Full screen** with the preview beside the text, *Save and stay*, and Ctrl+S. Tab indents code.
+- **The last 20 versions** of every page.
+- Unsaved text is kept in the browser and offered again.
+- When a page was saved by somebody else in the meantime, the editor asks instead of overwriting it.
+- **A changed address of a published page leads to the new one.** The old addresses are listed in the editor and can be removed.
+- Pages below a page, and links to the previous and next one. On for new pages; for the ones you have, turn it on in the editor.
+- Table of contents and links to headings on Markdown and BBCode pages (off by default).
+- Pages in the forum's search (off by default).
+- The main address, a picture for link previews, the text of the page for search engines, and *Do not show this page in search engines*.
+- Icons are chosen from a list.
+- *Only the chosen groups* or everyone, and *Set the same for pages below*.
+- Order of pages with buttons, so also on a phone and with the keyboard.
+- Commands: `advancedpages:export`, `advancedpages:import` (also from FoF Pages) and `advancedpages:tidy`.
+
+### Changed
+- **Views count people**: no robots, no administrators, no forms, one person on one page once in half an hour. The numbers will grow more slowly than before. The list shows the last 30 days and the total.
+- The preview is made by the server with the same code as the page.
+- Formatting buttons show only what works on your forum, in your language. Markdown tables and task lists need *PipeTables* and *TaskLists* of FoF Formatting.
+- The list of pages no longer downloads their content, and a new order is saved with one request.
+- The code editor and the colouring of code are downloaded only when they are needed: the panel loads 17 KB instead of 816 KB, a reader 20 KB less.
+- Colours of code no longer change posts.
+- People who manage pages also see drafts and hidden pages.
+- A new page stands at the end of its level.
+- The donation window is replaced by a link to the README.
+
+### Fixed
+- Scripts of HTML and PHP pages run in the order in which they are written.
+- A PHP page opened with the Back button keeps the parameters of its address.
+- A redirect with a countdown no longer takes away a reader who has already left.
+- A page that does not exist and a lost connection each have their own message.
+- Wide tables can be scrolled on a phone, and the code buttons can be read there.
+- Links on plain text pages keep `&` and leave out the full stop at the end of a sentence.
+- An edited post that starts with a code block shows its new text at once.
+- Suggested addresses keep Polish, German, Nordic and Cyrillic letters (`zasady-spolecznosci`).
+- A wrong field is named, and its tab is opened.
+- `[spoiler]` on pages is a proper box also when posts keep the forum's own spoiler.
+- Smaller gaps in quotes and tables.
+- `$pages->tree()` of an unknown page gives an empty list.
+- Warnings silenced with `@` in PHP pages no longer fill the log.
+- A redirection to `/tags` works on a forum in a subfolder.
+
+### Removed
+- The extended `[url]` tag. Flarum's own `[url]` accepts every address that is safe.
+
+### Upgrade notes
+- Run `php flarum migrate`.
+- Permissions given to groups before work as they did; check who can *create* pages, because these people now get the editor on the forum.
+
 ## [2.5.0] - 2026-12-24
 
 ### Added

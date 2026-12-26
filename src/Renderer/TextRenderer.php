@@ -3,6 +3,7 @@
 namespace TryHackX\AdvancedPages\Renderer;
 
 use Flarum\User\User;
+use Psr\Http\Message\ServerRequestInterface;
 use TryHackX\AdvancedPages\Page;
 
 class TextRenderer implements RendererInterface
@@ -12,17 +13,28 @@ class TextRenderer implements RendererInterface
         return $contentType === 'text';
     }
 
-    public function render(Page $page, ?User $actor = null, ?string $csrfToken = null): string
+    public function render(Page $page, ?User $actor = null, ?string $csrfToken = null, ?ServerRequestInterface $request = null): string
     {
-        $escaped = htmlspecialchars($page->content, ENT_QUOTES, 'UTF-8');
-        $escaped = nl2br($escaped);
+        $text = nl2br(htmlspecialchars((string) $page->content, ENT_QUOTES, 'UTF-8'));
 
-        $escaped = preg_replace(
-            '/(https?:\/\/[^\s<&]+)/i',
-            '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>',
-            $escaped
-        );
+        return '<div class="AdvancedPages-textContent">'.preg_replace_callback('~https?://(?:[^\s<&]|&amp;)+~i', $this->link(...), $text).'</div>';
+    }
 
-        return '<div class="AdvancedPages-textContent">' . $escaped . '</div>';
+    /**
+     * @param array<int, string> $match
+     */
+    protected function link(array $match): string
+    {
+        $url = $match[0];
+        $after = '';
+
+        while (preg_match('/(?:&amp;|[.,;:!?])$/', $url, $end) || (str_ends_with($url, ')') && substr_count($url, ')') > substr_count($url, '('))) {
+            $cut = $end[0] ?? ')';
+            $url = substr($url, 0, -strlen($cut));
+            $after = $cut.$after;
+            $end = [];
+        }
+
+        return '<a href="'.$url.'" target="_blank" rel="noopener noreferrer">'.$url.'</a>'.$after;
     }
 }

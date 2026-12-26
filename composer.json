@@ -1,6 +1,6 @@
 {
     "name": "tryhackx/flarum-advanced-pages",
-    "description": "Create advanced custom pages with HTML, BBCode, Markdown, PHP, or plain text, featuring nested hierarchies, breadcrumbs, and granular console-managed permissions for Flarum 2.x.",
+    "description": "Pages of your own: Markdown, BBCode, plain text, HTML, PHP and redirects, in a tree, with one editor in the panel and on the forum.",
     "keywords": [
         "flarum",
         "extension",
@@ -28,9 +28,21 @@
         "issues": "https://github.com/TryHackX/flarum-advanced-pages/issues",
         "source": "https://github.com/TryHackX/flarum-advanced-pages"
     },
+    "funding": [
+        {
+            "type": "other",
+            "url": "https://github.com/TryHackX/flarum-advanced-pages#support-the-project"
+        }
+    ],
     "require": {
         "php": "^8.3",
-        "flarum/core": "^2.0.2"
+        "flarum/core": "^2.1",
+        "jaybizzle/crawler-detect": "^1.2"
+    },
+    "require-dev": {
+        "flarum/bbcode": "^2.0",
+        "flarum/markdown": "^2.0",
+        "flarum/testing": "^2.0"
     },
     "autoload": {
         "psr-4": {
@@ -49,5 +61,19 @@
         }
     },
     "minimum-stability": "dev",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "autoload-dev": {
+        "psr-4": {
+            "TryHackX\\AdvancedPages\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": [
+            "@test:unit",
+            "@test:integration"
+        ],
+        "test:unit": "phpunit -c tests/phpunit.unit.xml",
+        "test:integration": "phpunit -c tests/phpunit.integration.xml",
+        "test:setup": "@php tests/integration/setup.php"
+    }
 }

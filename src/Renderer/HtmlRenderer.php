@@ -3,6 +3,7 @@
 namespace TryHackX\AdvancedPages\Renderer;
 
 use Flarum\User\User;
+use Psr\Http\Message\ServerRequestInterface;
 use TryHackX\AdvancedPages\Page;
 
 class HtmlRenderer implements RendererInterface
@@ -12,8 +13,8 @@ class HtmlRenderer implements RendererInterface
         return $contentType === 'html';
     }
 
-    public function render(Page $page, ?User $actor = null, ?string $csrfToken = null): string
+    public function render(Page $page, ?User $actor = null, ?string $csrfToken = null, ?ServerRequestInterface $request = null): string
     {
-        return '<div class="AdvancedPages-htmlContent">' . $page->content . '</div>';
+        return '<div class="AdvancedPages-htmlContent">'.$page->content.'</div>';
     }
 }

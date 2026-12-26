@@ -3,53 +3,53 @@
 namespace TryHackX\AdvancedPages\Content;
 
 use Flarum\Api\Client;
+use Flarum\Extension\ExtensionManager;
 use Flarum\Frontend\Document;
-use Flarum\Http\RequestUtil;
-use Illuminate\Support\Arr;
+use Flarum\Http\UrlGenerator;
+use Flarum\Settings\SettingsRepositoryInterface;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use TryHackX\AdvancedPages\Page;
+use TryHackX\AdvancedPages\Renderer\PageRenderer;
 use TryHackX\AdvancedPages\Renderer\RedirectRenderer;
 
 class PageContent
 {
+    protected const SAFE = ['text', 'bbcode', 'markdown'];
+
     public function __construct(
-        protected Client $api
+        protected Client $api,
+        protected UrlGenerator $url,
+        protected SettingsRepositoryInterface $settings,
+        protected ExtensionManager $extensions,
+        protected PageRenderer $renderer
     ) {
     }
 
     public function __invoke(Document $document, Request $request): Document
     {
-        $slug = Arr::get($request->getQueryParams(), 'slug', '');
+        $slug = (string) ($request->getQueryParams()['slug'] ?? '');
+        $response = $this->api->withoutErrorHandling()->withParentRequest($request)->get('/advanced-pages-by-slug/'.$slug);
+        $apiDocument = json_decode((string) $response->getBody());
+        $page = $apiDocument->data->attributes ?? null;
 
-        $apiDocument = $this->getApiDocument($request, $slug);
+        if ($page) {
+            $document->title = $page->title;
 
-        if (isset($apiDocument->data)) {
-            $title = $apiDocument->data->attributes->title ?? '';
-            $metaDescription = $apiDocument->data->attributes->metaDescription ?? '';
-
-            if ($title) {
-                $document->title = $title;
+            if ($page->metaDescription) {
+                $document->meta['description'] = $page->metaDescription;
             }
 
-            if ($metaDescription) {
-                $document->meta['description'] = $metaDescription;
+            if ($page->redirectUrl && ! $page->redirectImmediate) {
+                $target = htmlspecialchars($page->redirectUrl, ENT_QUOTES, 'UTF-8');
+                $document->head[] = '<noscript><meta http-equiv="refresh" content="'.RedirectRenderer::COUNTDOWN_SECONDS.'; url='.$target.'"></noscript>';
             }
 
-            // Redirect pages forward via a head meta-refresh on the initial (full)
-            // page load, so it works even without JavaScript. Immediate pages are
-            // normally already turned into a real 302 by PageViewController before
-            // reaching here, so in practice this fires for the landing mode with the
-            // countdown delay — the visitor sees the page, then forwards. (delay = 0
-            // for immediate is kept as a belt-and-suspenders fallback.) The client
-            // (PageView) runs the visible countdown and also forwards, covering
-            // in-app SPA navigation. redirectUrl is server-validated (http(s) or
-            // root-relative) and HTML-escaped here, so it cannot break out of the
-            // attribute or carry a dangerous scheme.
-            $redirectUrl = $apiDocument->data->attributes->redirectUrl ?? null;
-            $redirectImmediate = $apiDocument->data->attributes->redirectImmediate ?? true;
-            if (is_string($redirectUrl) && $redirectUrl !== '') {
-                $delay = $redirectImmediate ? 0 : RedirectRenderer::COUNTDOWN_SECONDS;
-                $escaped = htmlspecialchars($redirectUrl, ENT_QUOTES, 'UTF-8');
-                $document->head[] = '<meta http-equiv="refresh" content="' . $delay . '; url=' . $escaped . '">';
+            if ($page->noIndex) {
+                $document->meta['robots'] = 'noindex';
+            }
+
+            if ($this->settings->get('tryhackx-advanced-pages.seo') && ! $this->extensions->isEnabled('fof-seo')) {
+                $this->describe($document, $page, (int) $apiDocument->data->id);
             }
         }
 
@@ -58,17 +58,34 @@ class PageContent
         return $document;
     }
 
-    protected function getApiDocument(Request $request, string $slug): object
+    protected function describe(Document $document, object $page, int $id): void
     {
-        // Resolve via the by-slug route so nested slugs (with slashes) work — the
-        // Show endpoint's {id} segment cannot contain slashes. The response is a
-        // normal single-resource document (incl. rendered contentHtml).
-        return json_decode(
-            $this->api
-                ->withoutErrorHandling()
-                ->withParentRequest($request)
-                ->get('/advanced-pages-by-slug/' . $slug)
-                ->getBody()
-        );
+        $address = $this->url->to('forum')->path('p/'.$page->slug);
+        $document->canonicalUrl = $address;
+        $document->content = in_array($page->contentType, self::SAFE, true)
+            ? $page->contentHtml
+            : htmlspecialchars($this->renderer->words(Page::query()->findOrFail($id)), ENT_QUOTES, 'UTF-8');
+
+        $tags = array_filter([
+            'og:type' => 'article',
+            'og:site_name' => $this->settings->get('forum_title'),
+            'og:title' => $page->title,
+            'og:description' => $page->metaDescription,
+            'og:url' => $address,
+            'og:image' => $page->ogImage ? $this->absolute($page->ogImage) : null,
+        ]);
+
+        foreach ($tags as $name => $value) {
+            $document->head[$name] = '<meta property="'.$name.'" content="'.htmlspecialchars($value, ENT_QUOTES, 'UTF-8').'">';
+        }
+
+        $document->head['twitter:card'] = '<meta name="twitter:card" content="'.($page->ogImage ? 'summary_large_image' : 'summary').'">';
+    }
+
+    protected function absolute(string $url): string
+    {
+        return str_starts_with($url, '/') && ! str_starts_with($url, '//')
+            ? preg_replace('~^(https?://[^/]+).*$~', '$1', $this->url->to('forum')->base()).$url
+            : $url;
     }
 }

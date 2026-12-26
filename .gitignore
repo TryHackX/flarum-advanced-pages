@@ -1,22 +1,7 @@
-# Dependencies
 /vendor/
-vendor/
-/node_modules/
-node_modules/
 /js/node_modules/
 composer.lock
-
-# Editor / OS / IDE
-/.idea/
-/.vscode/
-/.claude/
-.DS_Store
-*.DS_Store
-Thumbs.db
-*.log
-
-# Local-only / Repository configs
-.gitignore
-PUBLISH.md
-PUBLISHING.md
-FORUM_POST_*.txt
+tests/.phpunit.cache
+.phpunit.result.cache
+# Throw-away test install created by flarum/testing (when FLARUM_TEST_TMP_DIR_LOCAL points here)
+/tests/integration/tmp/

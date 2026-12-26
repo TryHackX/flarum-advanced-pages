@@ -1,25 +1,48 @@
 import app from 'flarum/forum/app';
-import { extend as flarumExtend } from 'flarum/common/extend';
+import Button from 'flarum/common/components/Button';
+import Comment from 'flarum/forum/components/Comment';
 import CommentPost from 'flarum/forum/components/CommentPost';
+import GlobalSearch from 'flarum/forum/components/GlobalSearch';
+import SessionDropdown from 'flarum/forum/components/SessionDropdown';
+import { extend, override } from 'flarum/common/extend';
+import PagesSearchSource from './PagesSearchSource';
 import addCodeToolbar from './addCodeToolbar';
+import openEditor from '../common/editor/openEditor';
+import pageUrl from './pageUrl';
 import pinnedNav from './pinnedNav';
 
 export { default as extend } from './extend';
 
-// Register the pinned-pages nav links (reads the forum payload at render time).
-app.initializers.add('tryhackx-advanced-pages-pinned-nav', pinnedNav);
+const buttonsInPosts = () => app.forum.attribute('tryhackx-advanced-pages.code_buttons_in_posts');
 
-// Opt-in (admin setting): also add the Select / Copy code toolbar to the code
-// blocks of regular forum posts. The setting is read at render time — app.forum
-// is not populated yet while initializers run, so the hook is always registered
-// and simply no-ops when the setting is off.
-app.initializers.add('tryhackx-advanced-pages-code-buttons', () => {
-  const apply = function (_retval, vnode) {
-    if (!app.forum || !app.forum.attribute('tryhackx-advanced-pages.code_buttons_in_posts')) return;
-    const dom = (vnode && vnode.dom) || this.element;
-    if (dom) addCodeToolbar(dom.querySelector('.Post-body'));
-  };
+app.initializers.add('tryhackx-advanced-pages', () => {
+  pinnedNav();
 
-  flarumExtend(CommentPost.prototype, 'oncreate', apply);
-  flarumExtend(CommentPost.prototype, 'onupdate', apply);
+  extend(CommentPost.prototype, ['oncreate', 'onupdate'], function () {
+    if (buttonsInPosts() && this.element) addCodeToolbar(this.element.querySelector('.Post-body'));
+  });
+
+  override(Comment.prototype, 'contentHtml', function (original) {
+    const html = original() || '';
+
+    return buttonsInPosts() && /^\s*<pre\b/i.test(html) ? '<!---->' + html : html;
+  });
+
+  extend(GlobalSearch.prototype, 'sourceItems', (items) => {
+    if (app.forum.attribute('advancedPagesSearch')) items.add('advanced-pages', new PagesSearchSource(), -10);
+  });
+
+  extend(SessionDropdown.prototype, 'items', (items) => {
+    const rights = app.forum.attribute('advancedPagesEditor');
+
+    if (!rights || !rights.types.length) return;
+
+    items.add(
+      'newAdvancedPage',
+      <Button icon="far fa-file-alt" onclick={() => openEditor(null, (data, stay) => data && !stay && m.route.set(pageUrl(data.attributes.slug)))}>
+        {app.translator.trans('tryhackx-advanced-pages.forum.new_page')}
+      </Button>,
+      40
+    );
+  });
 });

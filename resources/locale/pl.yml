@@ -1,5 +1,44 @@
 tryhackx-advanced-pages:
   admin:
+    tabs:
+      pages: Strony
+      settings: Ustawienia
+
+    sections:
+      readers: Dla czytelników
+      authors: Autorzy i PHP
+      bbcode: Znaczniki BBCode
+      posts: Posty na forum
+
+    settings:
+      toc: Spis treści
+      toc_help: Strony BBCode i Markdown z co najmniej trzema nagłówkami dostają spis treści, a każdy nagłówek link do skopiowania.
+      search: Strony w oknie wyszukiwania
+      search_help: Dodaje dział „Strony” do wyszukiwarki forum. Każdy znajdzie tylko te strony, które może otworzyć. Zamknięte spoilery i kod stron PHP nie są przeszukiwane.
+      seo: Dane dla wyszukiwarek i podglądu linków
+      seo_help: Dodaje do źródła strony jej główny adres, tytuł, opis, obrazek i treść. Wyłącz, jeśli robi to już inne rozszerzenie.
+      authors_need_approval: Strony autorów czekają na zatwierdzenie
+      authors_need_approval_help: Strona zapisana przez kogoś, kto może tworzyć strony, ale nie może nimi zarządzać, zostaje szkicem, aż opublikuje ją osoba zarządzająca stronami.
+      bbcode_table: "[table] [tr] [th] [td]: tabele"
+      bbcode_table_help: Działa na stronach i w postach.
+      bbcode_spoiler: "[spoiler]: pole otwierane kliknięciem"
+      bbcode_spoiler_help: Na stronach. Grupy bez prawa „Wyświetlanie zawartości spoilerów” widzą zamiast tekstu komunikat.
+      bbcode_center: "[center]: tekst na środku"
+      bbcode_center_help: Działa na stronach i w postach. Ten znacznik ma też rozszerzenie BBCode.
+      replace_forum_spoiler: Spoiler tego rozszerzenia także w postach
+      replace_forum_spoiler_help: Zastępuje spoiler forum polem znanym ze stron.
+      code_buttons_in_posts: „Zaznacz” i „Kopiuj” na blokach kodu w postach
+      code_buttons_in_posts_help: Na stronach bloki kodu mają te przyciski zawsze.
+
+    php:
+      "on": "Strony PHP można tu pisać i zmieniać. Kto przejmie konto administratora, uruchomi wtedy własny kod na serwerze. Żeby zamknąć tę drogę, dopisz {code} w config.php."
+      locked: Strony PHP działają, ale ich kodu nie da się tu napisać ani zmienić. Zamek jest ustawiony w config.php.
+      "off": Strony PHP w ogóle się nie wykonują. Tak ustawiono w config.php.
+      more: Więcej
+
+    support:
+      button: Wesprzyj projekt
+
     permissions:
       manage_pages_label: Zarządzanie zaawansowanymi stronami
       view_spoilers_label: Wyświetlanie zawartości spoilerów
@@ -10,92 +49,168 @@ tryhackx-advanced-pages:
 
     pages:
       create_button: Utwórz stronę
+      filter: Znajdź stronę po tytule lub adresie
       title_column: Tytuł
-      slug_column: URL
       type_column: Typ
-      status_column: Status
-      groups_column: Grupy
+      visibility_column: Kto widzi
       views_column: Wyświetlenia
       actions_column: Akcje
-      edit_button: Edytuj
-      published: Opublikowana
+      everyone: Wszyscy
       draft: Szkic
       hidden: Ukryta
       restricted: Wymaga logowania
-      everyone: Wszyscy
+      views_recent: "{count, number} w 30 dni"
+      views_all: "{count, number} razem"
+      edit_button: Edytuj
+      edit_button_label: "Edytuj „{title}”"
+      move_up: Przesuń w górę
+      move_up_label: "Przesuń „{title}” w górę"
+      move_down: Przesuń w dół
+      move_down_label: "Przesuń „{title}” w dół"
+      drag_hint: "Przeciągnij, aby zmienić kolejność. Upuść na stronę, aby umieścić ją pod nią."
       empty: Nie utworzono jeszcze żadnych stron.
-      drag_hint: "Przeciągnij, aby zmienić kolejność — upuść na stronę, aby zagnieździć"
+      nothing_found: Żadna strona nie pasuje do tego tekstu.
+      failed: Nie udało się wczytać listy stron.
+      retry: Spróbuj ponownie
+      previous: Poprzednia część listy
+      next: Następna część listy
+      place: "{place} / {places} ({count, plural, one {# strona} few {# strony} many {# stron} other {# strony}})"
+      per_page: Stron w jednym widoku
 
-    settings:
-      title: Ustawienia BBCode
-      bbcode_help: Włącz lub wyłącz niestandardowe tagi BBCode do renderowania stron. Zmiany wymagają wyczyszczenia cache formattera (php flarum cache:clear).
-      bbcode_table: "[table] [tr] [th] [td] — Tabele"
-      bbcode_spoiler: "[spoiler] — Spoiler/Szczegóły"
-      bbcode_center: "[center] — Wyśrodkowanie tekstu"
-      bbcode_url: "[url] — Rozszerzony parser URL (akceptuje URL-e odrzucone przez Flarum)"
-      forum_title: Integracja z forum
-      forum_help: Zmień sposób wyświetlania spoilerów w zwykłych postach na forum. Wymaga wyczyszczenia cache formattera (php flarum cache:clear).
-      replace_forum_spoiler: "Zastąp domyślny spoiler Flarum spoilerem w stylu Advanced Pages (details/summary)"
-      code_buttons_in_posts: "Pokaż przyciski Zaznacz / Kopiuj na blokach kodu w postach forum"
+    toolbar:
+      label: Formatowanie
+      sample: tekst
+      heading: Nagłówek
+      bold: Pogrubienie
+      italic: Kursywa
+      underline: Podkreślenie
+      strike: Przekreślenie
+      quote: Cytat
+      spoiler: Spoiler
+      code: Kod
+      code_block: Blok kodu
+      color: Kolor
+      center: Wyśrodkowanie
+      link: Link
+      image: Obrazek
+      email: Adres e-mail
+      magnet: Link magnet
+      list: Lista
+      numbers: Lista numerowana
+      tasks: Lista zadań
+      table: Tabela
+      line: Linia pozioma
+      emoji: Emoji
 
     edit_page:
       create_title: Utwórz stronę
       edit_title: Edytuj stronę
+      tab_content: Treść
+      tab_place: Adres i menu
+      tab_who: Kto widzi
+      tab_share: Linki i wyszukiwarki
+      tab_history: Historia
+
       title_label: Tytuł
       icon_label: "Ikona tytułu (opcjonalnie)"
-      icon_help: "Klasa FontAwesome pokazywana przed tytułem w nagłówku strony, np. \"fas fa-book\". Pozostaw puste, aby nie pokazywać ikony. Link w menu też jej użyje, chyba że ma własną."
-      parent_label: Strona nadrzędna
-      parent_none: "— Brak (najwyższy poziom) —"
-      parent_help: "Opcjonalne. Zagnieźdź tę stronę pod inną, aby zbudować hierarchię (np. /p/docs/getting-started). Wybór rodzica proponuje pasujący slug — nadal możesz go edytować."
-      slug_label: Slug URL
+      icon_help: Link w menu też jej użyje, chyba że ma własną.
       content_type_label: Typ treści
       type_text: Zwykły tekst
       type_redirect: Przekierowanie
       content_label: Treść
-      redirect_url_label: Adres przekierowania
-      redirect_url_help: "Dokąd trafiają odwiedzający tę stronę. Użyj pełnego adresu https:// (np. https://example.com) lub ścieżki względnej na tym forum (np. /tags). Przypnij stronę, aby dodać ją jako link w menu nawigacji — kliknięcia są zliczane."
-      redirect_immediate_label: "Przekierowuj natychmiast"
-      redirect_immediate_help: "Włączone: odwiedzający są od razu przenoszeni do celu (prawdziwe przekierowanie HTTP). Wyłączone: strona pokazuje się na chwilę, po czym automatycznie przenosi po około sekundzie. Tak czy inaczej wizyta jest najpierw zliczana."
-      is_published_label: Opublikowana
-      is_hidden_label: Ukryta (widoczna tylko dla adminów)
-      is_restricted_label: Ograniczona (wymaga logowania)
-      visible_groups_label: Widoczna dla grup
-      visible_groups_help: Pozostaw wszystkie zaznaczone, aby strona była widoczna dla wszystkich. Odznacz grupy, aby ograniczyć dostęp. Administratorzy zawsze mają dostęp.
-      raw: Surowy
+      raw: Tekst
       preview: Podgląd
-      meta_description_label: Meta opis (SEO)
+      preview_failed: Nie udało się wczytać podglądu. Następna próba będzie po kolejnej zmianie.
+      preview_inert: Skrypty w podglądzie nie działają.
+      full: Pełny ekran
+      small: Zamknij pełny ekran
+      redirect_url_label: Adres przekierowania
+      redirect_url_help: "Dokąd trafiają odwiedzający tę stronę. Użyj pełnego adresu https:// (np. https://example.com) lub ścieżki na tym forum (np. /tags). Przypnij stronę, aby dodać ją jako link w menu nawigacji."
+      redirect_immediate_label: "Przekierowuj natychmiast"
+      redirect_immediate_help: "Wyłączone: strona pokazuje link i odlicza {seconds} s, po czym przenosi sama."
+      newline_mode_label: Tryb nowych linii
+      newline_flarum: "Flarum (standardowo: każda nowa linia łamie wiersz, a kilka pustych linii daje jeden odstęp)"
+      newline_preserve: "Zachowaj (każda pusta linia zostaje)"
+      php_warning: "Strony PHP wykonują kod po stronie serwera. Twórz strony PHP tylko wtedy, gdy rozumiesz, czym to grozi. Błędy trafiają do dziennika i nigdy nie są pokazywane odwiedzającym."
+      php_locked: Kod stron PHP jest zamknięty w config.php. Resztę ustawień tej strony możesz zmienić.
+      allow_scripts_label: "Zezwól na wykonywanie znaczników script na tej stronie"
+      allow_scripts_help: "Wyłączone: znaczniki script nie działają. Włączone: działają w przeglądarce każdego odwiedzającego. To nie jest piaskownica: czysty HTML może uruchomić JavaScript także inaczej, więc publikuj tylko HTML i PHP, którym w pełni ufasz."
+
+      parent_label: Strona nadrzędna
+      parent_none: "Brak (najwyższy poziom)"
+      parent_help: "Opcjonalnie. Umieść tę stronę pod inną, aby zbudować drzewo (np. /p/docs/getting-started)."
+      slug_label: Adres strony
+      slug_help: "Litery a–z, cyfry, łączniki i ukośniki. Adres idzie za tytułem, dopóki go nie zmienisz."
+      slug_change_help: "Litery a–z, cyfry, łączniki i ukośniki. Gdy zmienisz adres opublikowanej strony, stary będzie prowadził do nowego."
+      old_slugs_label: Stare adresy, które prowadzą tutaj
+      old_slug_remove: "Usuń adres {slug}"
+      show_navigation_label: Pokaż strony leżące pod tą oraz linki do następnej i poprzedniej
+      show_navigation_help: Wyłącz na stronie, która ma własne menu.
+      pin_to_nav_label: "Przypnij do menu nawigacji"
+      pin_to_nav_help: "Pokazuje tę stronę jako link w menu forum, obok Wszystkich dyskusji. Link widzą tylko osoby, które mogą otworzyć stronę."
+      pin_icon_label: "Ikona menu (opcjonalnie)"
+      pin_icon_help: Bez niej menu użyje ikony tytułu.
+      pin_short_name_label: "Krótka nazwa w menu (opcjonalnie)"
+      pin_short_name_help: Bez niej menu pokaże tytuł.
+
+      is_published_label: Opublikowana
+      is_hidden_label: "Ukryta (widzą ją tylko osoby zarządzające stronami)"
+      is_restricted_label: Ograniczona (wymaga logowania)
+      needs_approval: Twoja strona zostanie zapisana jako szkic. Opublikuje ją osoba zarządzająca stronami.
+      visible_groups_label: Widoczna dla grup
+      visible_all: Wszyscy
+      visible_selected: Tylko wybrane grupy
+      visible_selected_empty: Wybierz co najmniej jedną grupę.
+      visible_groups_help: Administratorzy zawsze mają dostęp.
+      visibility_help: Dotyczy tylko tej strony. Strony leżące pod nią mają własne ustawienia.
+      apply_below: "{count, plural, one {Ustaw tak samo # stronę leżącą niżej} few {Ustaw tak samo # strony leżące niżej} many {Ustaw tak samo # stron leżących niżej} other {Ustaw tak samo # strony leżące niżej}}"
+
+      meta_description_label: Opis
+      meta_description_help: Pokazują go wyszukiwarki i podgląd wklejonego linku.
+      og_image_label: Obrazek do podglądu linku
+      og_image_help: Pełny adres obrazka, najlepiej 1200 × 630 pikseli. Discord i komunikatory pokazują go obok wklejonego linku.
+      no_index_label: Nie pokazuj tej strony w wyszukiwarkach
+      custom_breadcrumbs_css_label: Własny CSS okruszków
+      custom_breadcrumbs_css_help: "Działa na tej stronie i na wszystkich leżących pod nią, np. .AdvancedPages-breadcrumbs '{ display: none }'."
+
+      history_help: Ostatnie 20 wersji treści. Wybrana wersja trafia do edytora, a zapisze się dopiero, gdy zapiszesz stronę.
+      history_empty: Nie ma jeszcze wcześniejszych wersji.
+      history_failed: Nie udało się wczytać historii.
+      characters: "{count, plural, one {# znak} few {# znaki} many {# znaków} other {# znaku}}"
+      use_version: Wstaw do edytora
+
       submit_button: Zapisz stronę
+      save_stay_button: Zapisz i zostań
+      saved: Zapisano
       delete_button: Usuń
       delete_title: Usuń stronę
       delete_confirmation: Czy na pewno chcesz usunąć tę stronę? Tej operacji nie można cofnąć.
+      delete_children: "{count, plural, one {# strona leżąca pod nią przejdzie na najwyższy poziom.} few {# strony leżące pod nią przejdą na najwyższy poziom.} many {# stron leżących pod nią przejdzie na najwyższy poziom.} other {# strony leżące pod nią przejdą na najwyższy poziom.}}"
       cancel_button: Anuluj
       unsaved_title: Niezapisane zmiany
       unsaved_message: Masz niezapisane zmiany. Czy na pewno chcesz zamknąć bez zapisywania?
       discard_button: Odrzuć
       keep_editing_button: Kontynuuj edycję
-      newline_mode_label: Tryb nowych linii
-      newline_flarum: "Flarum (waniliowy — wiele nowych linii = jeden przerwa)"
-      newline_preserve: "Zachowaj (respektuj wszystkie nowe linie)"
-      php_warning: "Strony PHP wykonują kod po stronie serwera. Twórz strony PHP tylko jeśli rozumiesz konsekwencje bezpieczeństwa. Błędy są logowane, ale nigdy nie są wyświetlane odwiedzającym."
-      allow_scripts_label: "Zezwól na wykonywanie znaczników script na tej stronie"
-      allow_scripts_help: "Bramkuje znaczniki script na tej stronie (domyślnie wyłączone): wyłączone — nie wykonują się, włączone — skrypty inline i zewnętrzne działają w przeglądarce każdego odwiedzającego. To NIE jest piaskownica — surowy HTML i tak może uruchomić JavaScript w inny sposób (np. atrybuty zdarzeń inline jak onerror), więc publikuj tylko strony HTML/PHP, którym w pełni ufasz."
-      custom_breadcrumbs_css_label: "Własny CSS okruszków (breadcrumbs)?"
-      custom_breadcrumbs_css_help: "Stylizuj (lub ukryj) okruszki dla tej strony i wszystkiego, co pod nią zagnieżdżone. Celuj w .AdvancedPages-breadcrumbs — np. display:none aby je ukryć."
-      pin_to_nav_label: "Przypnij do menu nawigacji"
-      pin_to_nav_help: "Pokaż tę stronę jako link w bocznej nawigacji forum (obok Wszystkie dyskusje, Użytkownicy itp.). Przypięte strony zachowują tę samą kolejność co lista stron i respektują widoczność każdej strony."
-      pin_icon_label: "Ikona menu (opcjonalnie)"
-      pin_icon_help: "Klasa FontAwesome dla linku w menu, np. \"fas fa-book\" lub \"far fa-file-alt\". Pozostaw puste, aby użyć ikony tytułu, a gdy tytuł jej nie ma, domyślnej."
-      pin_short_name_label: "Krótka nazwa (opcjonalnie)"
-      pin_short_name_help: "Krótsza etykieta do menu, na wypadek gdy tytuł strony jest zbyt długi. Pozostaw puste, aby użyć tytułu strony."
+      draft_found: "Ta przeglądarka zachowała tekst, którego nie zapisano ({time})."
+      draft_restore: Przywróć
+      conflict_title: Strona zmieniła się w międzyczasie
+      conflict_message: Ktoś albo skrypt zapisał tę stronę, odkąd została otwarta. Twój tekst nadal tu jest.
+      conflict_load: Wczytaj nowszą wersję
+      conflict_overwrite: Nadpisz ją
 
-    support:
-      button: Wesprzyj rozwój
-      title: Wesprzyj tę modyfikację
-      description: Jeśli uważasz tę modyfikację za przydatną, rozważ wsparcie jej rozwoju niewielką darowizną. Każdy wkład pomaga utrzymać projekt przy życiu.
-      copy: Kopiuj adres
-      thanks: Dziękuję za wsparcie!
+  api:
+    changed_elsewhere: "Tę stronę zmieniono o {time}, już po jej otwarciu."
+    php_locked: Kod stron PHP jest zamknięty w config.php.
+    redirect_invalid: "Podaj pełny adres http(s):// albo ścieżkę, która zaczyna się od /."
+    redirect_to_itself: Ta strona prowadziłaby do siebie samej.
+    parent_missing: Strona nadrzędna nie istnieje.
+    parent_below: Strony nie można umieścić pod nią samą.
+    old_address: "Ten adres prowadzi do strony „{title}”. Najpierw usuń go tam."
+    groups_invalid: Lista grup jest nieprawidłowa.
+    order_invalid: Nowa kolejność jest nieprawidłowa. Odśwież listę i spróbuj ponownie.
 
   forum:
+    new_page: Nowa strona
     code:
       select: Zaznacz
       copy: Kopiuj
@@ -105,7 +220,29 @@ tryhackx-advanced-pages:
       invalid: To przekierowanie nie ma skonfigurowanego prawidłowego celu.
     spoiler:
       locked: Nie masz uprawnień do wyświetlenia zawartości spoilera.
+    search:
+      title: Strony
+    bar:
+      everyone: Tę stronę widzą wszyscy
+      draft: Szkic, nieopublikowana
+      hidden: Ukryta
+      restricted: Tylko dla zalogowanych
+      groups: "Tylko dla: {groups}"
+      edit: Edytuj
     page:
       loading: Ładowanie...
       not_found_title: Strona nie znaleziona
       not_found_message: Strona, której szukasz, nie istnieje lub nie masz uprawnień do jej przeglądania.
+      error_title: Nie udało się wczytać strony
+      error_message: Sprawdź połączenie i spróbuj ponownie.
+      retry: Spróbuj ponownie
+      php_disabled: Ta strona jest wyłączona.
+      render_error: Nie udało się pokazać tej strony. Administrator znajdzie przyczynę w dzienniku forum.
+      breadcrumbs: Miejsce tej strony
+      contents: Spis treści
+      copy_heading: Skopiuj link do tego miejsca
+      copy_heading_label: "Skopiuj link do „{heading}”"
+      navigation: Powiązane strony
+      subpages: W tym dziale
+      previous: Poprzednia
+      next: Następna

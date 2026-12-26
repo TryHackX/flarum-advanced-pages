@@ -3,7 +3,8 @@
   "name": "@tryhackx/flarum-advanced-pages",
   "scripts": {
     "dev": "webpack --mode development --watch",
-    "build": "webpack --mode production"
+    "build": "webpack --mode production",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/*.test.mjs\""
   },
   "devDependencies": {
     "flarum-webpack-config": "^3.0.0",
@@ -11,11 +12,13 @@
     "webpack-cli": "^5.0.0"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.10.0",
     "@codemirror/lang-html": "^6.4.11",
     "@codemirror/lang-php": "^6.0.2",
+    "@codemirror/state": "^6.5.0",
     "@codemirror/theme-one-dark": "^6.1.3",
+    "@codemirror/view": "^6.39.0",
     "codemirror": "^6.0.2",
-    "highlight.js": "^11.11.1",
-    "marked": "^17.0.5"
+    "highlight.js": "^11.11.1"
   }
 }

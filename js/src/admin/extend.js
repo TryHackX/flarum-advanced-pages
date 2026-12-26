@@ -1,70 +1,77 @@
-import Extend from 'flarum/common/extenders';
 import app from 'flarum/admin/app';
-import commonExtend from '../common/extend';
+import Alert from 'flarum/common/components/Alert';
+import Extend from 'flarum/common/extenders';
+import LinkButton from 'flarum/common/components/LinkButton';
 import AdvancedPagesPage from './components/AdvancedPagesPage';
+import commonExtend from '../common/extend';
+
+const PREFIX = 'tryhackx-advanced-pages.';
+const README = 'https://github.com/TryHackX/flarum-advanced-pages';
+
+const t = (key, params) => app.translator.trans(PREFIX + 'admin.' + key, params);
+const section = (id) => () => ({ id, tab: 'settings', label: t('sections.' + id) });
+const setting = (name, section) => () => ({
+  type: 'boolean',
+  setting: PREFIX + name,
+  section,
+  label: t('settings.' + name),
+  help: t(`settings.${name}_help`),
+});
+const permission = (icon, label, name) => () => ({ icon, permission: 'advancedPages.' + name, label: t(`permissions.${label}_label`) });
 
 export default [
   ...commonExtend,
 
   new Extend.Admin()
     .page(AdvancedPagesPage)
-    .permission(
-      () => ({
-        icon: 'fas fa-file-code',
-        label: app.translator.trans('tryhackx-advanced-pages.admin.permissions.manage_pages_label'),
-        permission: 'advancedPages.manage',
-      }),
-      'moderate',
-      70
+    .tab(() => ({ id: 'settings', icon: 'fas fa-sliders-h', label: t('tabs.settings') }))
+
+    .section(section('readers'), 50)
+    .section(section('authors'), 40)
+    .section(section('bbcode'), 30)
+    .section(section('posts'), 20)
+
+    .setting(setting('toc', 'readers'))
+    .setting(setting('search', 'readers'))
+    .setting(setting('seo', 'readers'))
+    .setting(setting('authors_need_approval', 'authors'))
+    .customSetting(
+      () => (
+        <Alert dismissible={false} type={app.data.advancedPages.phpPages === 'on' ? 'warning' : undefined}>
+          {t('php.' + app.data.advancedPages.phpPages, { code: <code>{"'advancedPages' => ['php' => 'locked']"}</code> })}{' '}
+          <a href={README + '#php-pages'} target="_blank" rel="noopener">
+            {t('php.more')}
+          </a>
+        </Alert>
+      ),
+      -10,
+      'authors'
     )
-    // Per-content-type creation permissions. Only the "safe" types (escaped /
-    // formatter-parsed output) are exposed in the admin grid. The code/script
-    // capable types (HTML, PHP) are intentionally NOT here — they can only be
-    // granted via the `php flarum advancedpages:permission` console command, so
-    // they can never be enabled by an accidental click in the panel.
-    .permission(
-      () => ({
-        icon: 'fas fa-font',
-        label: app.translator.trans('tryhackx-advanced-pages.admin.permissions.create_text_label'),
-        permission: 'advancedPages.create.text',
-      }),
-      'start',
-      67
+    .setting(setting('bbcode_table', 'bbcode'))
+    .setting(setting('bbcode_spoiler', 'bbcode'))
+    .setting(setting('bbcode_center', 'bbcode'))
+    .setting(setting('replace_forum_spoiler', 'posts'))
+    .setting(setting('code_buttons_in_posts', 'posts'))
+    .customSetting(
+      () => (
+        <LinkButton
+          className="Button AdvancedPages-support"
+          icon="fas fa-heart"
+          href={README + '#support-the-project'}
+          external={true}
+          target="_blank"
+        >
+          {t('support.button')}
+        </LinkButton>
+      ),
+      -10,
+      'posts'
     )
-    .permission(
-      () => ({
-        icon: 'fas fa-code',
-        label: app.translator.trans('tryhackx-advanced-pages.admin.permissions.create_bbcode_label'),
-        permission: 'advancedPages.create.bbcode',
-      }),
-      'start',
-      66
-    )
-    .permission(
-      () => ({
-        icon: 'fab fa-markdown',
-        label: app.translator.trans('tryhackx-advanced-pages.admin.permissions.create_markdown_label'),
-        permission: 'advancedPages.create.markdown',
-      }),
-      'start',
-      65
-    )
-    .permission(
-      () => ({
-        icon: 'fas fa-external-link-alt',
-        label: app.translator.trans('tryhackx-advanced-pages.admin.permissions.create_redirect_label'),
-        permission: 'advancedPages.create.redirect',
-      }),
-      'start',
-      64
-    )
-    .permission(
-      () => ({
-        icon: 'fas fa-eye-slash',
-        label: app.translator.trans('tryhackx-advanced-pages.admin.permissions.view_spoilers_label'),
-        permission: 'advancedPages.viewSpoilers',
-      }),
-      'view',
-      90
-    ),
+
+    .permission(permission('fas fa-file-code', 'manage_pages', 'manage'), 'moderate', 70)
+    .permission(permission('fas fa-font', 'create_text', 'create.text'), 'start', 67)
+    .permission(permission('fas fa-code', 'create_bbcode', 'create.bbcode'), 'start', 66)
+    .permission(permission('fab fa-markdown', 'create_markdown', 'create.markdown'), 'start', 65)
+    .permission(permission('fas fa-external-link-alt', 'create_redirect', 'create.redirect'), 'start', 64)
+    .permission(permission('fas fa-eye-slash', 'view_spoilers', 'viewSpoilers'), 'view', 90),
 ];

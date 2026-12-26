@@ -8,62 +8,40 @@ use TryHackX\AdvancedPages\Page;
 
 class PagePolicy extends AbstractPolicy
 {
-    public function view(User $actor, Page $page): string|bool|null
+    public function view(User $actor, Page $page): string
     {
-        if ($actor->isAdmin()) {
+        if ($this->manages($actor) || $this->owns($actor, $page)) {
             return $this->allow();
         }
 
-        if (! $page->is_published) {
-            return $this->deny();
-        }
+        $groups = array_map('intval', $page->visible_groups ?: []);
+        $visible = $page->is_published
+            && ! $page->is_hidden
+            && ! ($page->is_restricted && $actor->isGuest())
+            && (! $groups || array_intersect($groups, VisibilityGroups::of($actor)));
 
-        if ($page->is_hidden) {
-            return $this->deny();
-        }
-
-        if ($page->is_restricted && $actor->isGuest()) {
-            return $this->deny();
-        }
-
-        // Per-group visibility. Mirrors ScopePageVisibility so that a direct
-        // can('view') check (not just the listing scope) also enforces groups.
-        // null/empty visible_groups means "everyone".
-        $visibleGroups = $page->visible_groups;
-        if (is_array($visibleGroups) && count($visibleGroups) > 0) {
-            $actorGroupIds = VisibilityGroups::of($actor);
-
-            $inVisibleGroup = false;
-            foreach ($visibleGroups as $groupId) {
-                if (in_array((int) $groupId, $actorGroupIds, true)) {
-                    $inVisibleGroup = true;
-                    break;
-                }
-            }
-
-            if (! $inVisibleGroup) {
-                return $this->deny();
-            }
-        }
-
-        return null;
+        return $visible ? $this->allow() : $this->deny();
     }
 
-    public function edit(User $actor, Page $page): string|bool|null
+    public function edit(User $actor, Page $page): string
     {
-        if ($actor->hasPermission('advancedPages.manage')) {
-            return $this->allow();
-        }
-
-        return $this->deny();
+        return $this->manages($actor) || ($this->owns($actor, $page) && $actor->hasPermission("advancedPages.create.$page->content_type"))
+            ? $this->allow()
+            : $this->deny();
     }
 
-    public function delete(User $actor, Page $page): string|bool|null
+    public function delete(User $actor, Page $page): string
     {
-        if ($actor->hasPermission('advancedPages.manage')) {
-            return $this->allow();
-        }
+        return $this->manages($actor) ? $this->allow() : $this->deny();
+    }
 
-        return $this->deny();
+    protected function manages(User $actor): bool
+    {
+        return $actor->hasPermission('advancedPages.manage');
+    }
+
+    protected function owns(User $actor, Page $page): bool
+    {
+        return $actor->id && $page->user_id === $actor->id && ! $actor->isGuest();
     }
 }

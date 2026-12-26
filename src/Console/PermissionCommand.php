@@ -9,25 +9,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 
-/**
- * Manage who may create which type of Advanced Page, from the console.
- *
- * The per-content-type creation permissions — especially `html` (client-side
- * JS) and `php` (server-side code) — are intentionally NOT exposed in the admin
- * permission grid, so they can never be enabled by an accidental click. This
- * command is the deliberate, auditable way to grant them.
- *
- * Examples:
- *   php flarum advancedpages:permission list
- *   php flarum advancedpages:permission grant Members bbcode
- *   php flarum advancedpages:permission grant 4 html --force
- *   php flarum advancedpages:permission revoke "Trusted Authors" php
- */
 class PermissionCommand extends AbstractCommand
 {
-    /**
-     * Friendly type aliases → the permission key actually checked at runtime.
-     */
     public const TYPE_MAP = [
         'text' => 'advancedPages.create.text',
         'bbcode' => 'advancedPages.create.bbcode',
@@ -39,9 +22,6 @@ class PermissionCommand extends AbstractCommand
         'spoilers' => 'advancedPages.viewSpoilers',
     ];
 
-    /**
-     * Aliases that require --force because they grant code/script execution.
-     */
     public const SENSITIVE = ['html', 'php', 'all'];
 
     protected function configure(): void
@@ -85,7 +65,6 @@ class PermissionCommand extends AbstractCommand
             return $this->fail('Administrators already have every permission; nothing to change.');
         }
 
-        // Resolve the alias(es) to concrete permission keys.
         if ($typeArg === 'all') {
             $permissions = [
                 self::TYPE_MAP['text'], self::TYPE_MAP['bbcode'], self::TYPE_MAP['markdown'],
@@ -100,7 +79,11 @@ class PermissionCommand extends AbstractCommand
         if ($grant && in_array($typeArg, self::SENSITIVE, true) && ! $this->input->getOption('force')) {
             return $this->fail(
                 "Granting '$typeArg' lets this group publish executable " .
-                ($typeArg === 'php' ? 'server-side PHP' : 'HTML/JavaScript (and PHP)') .
+                match ($typeArg) {
+                    'php' => 'server-side PHP',
+                    'html' => 'HTML/JavaScript',
+                    default => 'HTML/JavaScript and server-side PHP',
+                } .
                 " to every visitor. Re-run with --force if you are sure."
             );
         }

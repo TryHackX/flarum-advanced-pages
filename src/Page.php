@@ -52,9 +52,12 @@ class Page extends AbstractModel
         'is_pinned' => 'boolean',
         'view_count' => 'integer',
         'redirect_immediate' => 'boolean',
+        'show_navigation' => 'boolean',
+        'no_index' => 'boolean',
+        'user_id' => 'integer',
+        'parent_id' => 'integer',
     ];
 
-    /** Memoised root→parent chain shared by ancestors() and rootPage(). */
     protected ?array $ancestorChainCache = null;
 
     public function user(): BelongsTo
@@ -78,20 +81,30 @@ class Page extends AbstractModel
     }
 
     /**
-     * Pages from the tree root down to this page's immediate parent (excludes
-     * self), in breadcrumb order. Cycle-safe.
-     *
      * @return Page[]
      */
+    /**
+     * @return array<int, int> the ids of every page below this one
+     */
+    public function descendantIds(): array
+    {
+        $childrenOf = static::query()->whereNotNull('parent_id')->pluck('parent_id', 'id')->mapToGroups(fn ($parent, $id): array => [(int) $parent => (int) $id]);
+        $found = [];
+        $next = [(int) $this->id];
+
+        while ($next) {
+            $next = array_diff($childrenOf->only($next)->flatten()->all(), $found, [(int) $this->id]);
+            array_push($found, ...$next);
+        }
+
+        return $found;
+    }
+
     public function ancestors(): array
     {
         return $this->ancestorChain();
     }
 
-    /**
-     * The top-most page of this page's tree (this page itself if it is a root).
-     * Cycle-safe.
-     */
     public function rootPage(): Page
     {
         $chain = $this->ancestorChain();
@@ -100,19 +113,6 @@ class Page extends AbstractModel
     }
 
     /**
-     * Resolve the parent chain once (root → immediate parent, excludes self) and
-     * memoise it, so a single request that reads both ancestors() and rootPage()
-     * shares one resolution.
-     *
-     * Instead of lazily following $parent->parent one SELECT per level (an N+1
-     * that grows with nesting depth), this reads the whole (id → parent_id)
-     * forest in a single lightweight query and walks it in memory to find the
-     * ordered ancestor ids, then hydrates just those rows in one more query —
-     * two queries total regardless of depth. Pure query-builder, so it stays
-     * cross-database (MySQL/MariaDB, SQLite, PostgreSQL).
-     *
-     * Cycle-safe: stops as soon as an id has already been seen.
-     *
      * @return Page[]
      */
     protected function ancestorChain(): array
@@ -121,15 +121,12 @@ class Page extends AbstractModel
             return $this->ancestorChainCache;
         }
 
-        // Root page (no parent): empty chain, no queries.
         if ($this->parent_id === null) {
             return $this->ancestorChainCache = [];
         }
 
-        // One query for the whole forest as id => parent_id.
         $parentOf = static::query()->pluck('parent_id', 'id')->all();
 
-        // Walk parents in memory, root-first, stopping on any repeat (cycle-safe).
         $ids = [];
         $seen = [(int) $this->id => true];
         $cursor = (int) $this->parent_id;
@@ -149,7 +146,6 @@ class Page extends AbstractModel
             return $this->ancestorChainCache = [];
         }
 
-        // One query to hydrate the ancestor rows, then restore root → parent order.
         $byId = static::query()->findMany($ids)->keyBy('id');
 
         $chain = [];

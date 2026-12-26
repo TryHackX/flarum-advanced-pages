@@ -1,0 +1,404 @@
+.EditPageModal {
+  .Tabs {
+    margin: 0 -14px;
+  }
+
+  .Tabs-nav {
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    > .Button {
+      flex: none;
+
+      .icon {
+        margin-right: 2px;
+        font-size: 0.9em;
+        opacity: 0.8;
+      }
+    }
+  }
+
+  .Modal-divider {
+    margin-inline: 14px;
+  }
+
+  .Tabs-content {
+    padding: 14px 14px 0;
+  }
+
+  .Form {
+    max-width: none;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  textarea.FormControl {
+    min-width: 0;
+    width: 100%;
+  }
+
+  select.FormControl {
+    height: auto;
+    min-height: 36px;
+    padding-block: 6px;
+    line-height: 1.4;
+  }
+}
+
+.EditPageModal.Modal {
+  @media @tablet-up {
+    max-width: ~"min(1000px, 100vw - 40px)";
+    margin: 30px auto;
+
+    form {
+      display: flex;
+      flex-direction: column;
+      max-height: ~"calc(100vh - 60px)";
+    }
+
+    .Modal-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-top: 12px;
+    }
+  }
+}
+
+.AdvancedPages-beside {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  gap: 0 20px;
+
+  @media @phone {
+    grid-template-columns: 1fr;
+  }
+}
+
+.AdvancedPages-draft {
+  margin-bottom: 14px;
+}
+
+.AdvancedPages-editorActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 30px;
+  background: var(--body-bg);
+  border-top: 1px solid var(--control-bg);
+
+  .Button--danger {
+    margin-left: auto;
+  }
+
+  @media @phone {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding: 10px 15px;
+  }
+}
+
+.AdvancedPages-saved {
+  color: var(--alert-success-color);
+}
+
+.AdvancedPages-contentField > * {
+  width: 100%;
+}
+
+.AdvancedPages-editorToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 6px;
+
+  > label {
+    margin: 0;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--text-color);
+  }
+}
+
+.AdvancedPages-editorSwitches {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.AdvancedPages-toolbarButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+
+  .Button--icon {
+    min-width: 32px;
+    padding: 6px 8px;
+  }
+}
+
+.AdvancedPages-toolbarGroup {
+  white-space: nowrap;
+}
+
+.AdvancedPages-emoji {
+  .Dropdown-toggle .Button-caret {
+    display: none;
+  }
+
+  .Button.AdvancedPages-emojiSign {
+    width: auto;
+    padding: 4px;
+    font-size: 18px;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  @media @tablet-up {
+    .AdvancedPages-emojiMenu {
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    &.open .AdvancedPages-emojiMenu {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      width: 340px;
+    }
+  }
+
+  @media @phone {
+    &.open .AdvancedPages-emojiMenu {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+    }
+  }
+}
+
+.AdvancedPages-contentEditor,
+.AdvancedPages-cssEditor {
+  font-family: 'Fira Code', 'Consolas', 'Monaco', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  tab-size: 4;
+
+  @media @phone {
+    font-size: 16px;
+  }
+}
+
+.AdvancedPages-contentEditor {
+  min-height: 300px;
+  resize: vertical;
+}
+
+.AdvancedPages-codeEditor {
+  .cm-editor {
+    max-height: 60vh;
+    border-radius: var(--border-radius);
+    font-size: 13px;
+
+    @media @phone {
+      font-size: 16px;
+    }
+  }
+
+  .cm-scroller {
+    overflow: auto;
+    font-family: 'Fira Code', 'Consolas', 'Monaco', monospace;
+  }
+
+  .cm-content,
+  .cm-gutter {
+    min-height: 300px;
+  }
+
+  .cm-focused {
+    outline: 2px solid var(--primary-color);
+  }
+}
+
+.AdvancedPages-preview {
+  display: flex;
+  flex-direction: column;
+
+  iframe {
+    flex: 1;
+    width: 100%;
+    min-height: 420px;
+    border: 1px solid var(--control-bg);
+    border-radius: var(--border-radius);
+    background: var(--body-bg);
+  }
+}
+
+.AdvancedPages-previewNote {
+  margin: 8px 0 0;
+}
+
+.AdvancedPages-groupsField {
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 8px;
+    border: 0;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--text-color);
+  }
+}
+
+.AdvancedPages-groupPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.AdvancedPages-pill {
+  padding: 6px 14px;
+  border: 1px solid var(--muted-more-color);
+  border-radius: 18px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--primary-color);
+  }
+
+  &.is-picked {
+    border-color: var(--primary-color);
+    background: var(--primary-color);
+    color: var(--button-primary-color);
+  }
+}
+
+.AdvancedPages-oldSlugs,
+.AdvancedPages-revisions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.AdvancedPages-oldSlugs li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.AdvancedPages-revisions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--body-bg);
+
+  .helpText {
+    flex: 1;
+    min-width: 160px;
+    margin: 0;
+  }
+}
+
+.AdvancedPages-revisionTitle {
+  font-weight: 600;
+}
+
+.AdvancedPages-confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.EditPageModal--full.Modal {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  max-width: none;
+  margin: 0;
+
+  .Modal-content,
+  form {
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .Modal-body {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 15px;
+  }
+
+  .Tabs-nav,
+  .Modal-divider,
+  .AdvancedPages-draft,
+  .AdvancedPages-tab > :not(.AdvancedPages-contentField) {
+    display: none;
+  }
+
+  .Tabs,
+  .Tabs-content,
+  .AdvancedPages-tab,
+  .AdvancedPages-contentField,
+  .AdvancedPages-panes {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .AdvancedPages-panes {
+    flex: 1;
+    min-height: 0;
+
+    > * {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+    }
+  }
+
+  .AdvancedPages-panes--beside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+
+  .AdvancedPages-contentEditor {
+    min-height: 0;
+    resize: none;
+  }
+
+  .AdvancedPages-codeEditor .cm-editor {
+    height: 100%;
+    max-height: none;
+  }
+
+  @media @phone {
+    .AdvancedPages-editorActions {
+      position: static;
+      order: -1;
+      border-top: 0;
+      border-bottom: 1px solid var(--control-bg);
+    }
+  }
+}

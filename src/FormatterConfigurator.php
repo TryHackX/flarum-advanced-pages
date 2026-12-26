@@ -3,63 +3,55 @@
 namespace TryHackX\AdvancedPages;
 
 use Flarum\Settings\SettingsRepositoryInterface;
+use Illuminate\Contracts\Container\Container;
 use s9e\TextFormatter\Configurator;
 
-/**
- * Registers this extension's custom BBCode tags ([table], [spoiler], [center])
- * on the s9e formatter, gated by their admin settings.
- *
- * Implemented as an invokable class with the settings repository injected via
- * the constructor — the idiomatic Flarum way — instead of reaching into the
- * container with resolve() inside a configure() closure.
- */
 class FormatterConfigurator
 {
-    public function __construct(
-        protected SettingsRepositoryInterface $settings
-    ) {
+    public const STAMP = 'tryhackx-advanced-pages.formatter';
+
+    protected const SPOILER = '<details class="spoiler" data-s9e-livepreview-ignore-attrs="open">'
+        .'<xsl:if test="@title"><summary><xsl:value-of select="@title"/></summary></xsl:if>'
+        .'<xsl:apply-templates/>'
+        .'</details>';
+
+    protected const OWN_SPOILER = '<details class="AdvancedPages-spoiler" data-spoiler="1">'
+        .'<summary><span class="AdvancedPages-spoilerIcon"><i class="fas fa-eye"></i></span> <span class="AdvancedPages-spoilerTitle">'
+        .'<xsl:choose><xsl:when test="@title">Spoiler: <xsl:value-of select="@title"/></xsl:when><xsl:otherwise>Spoiler</xsl:otherwise></xsl:choose>'
+        .'</span></summary>'
+        .'<div class="AdvancedPages-spoilerContent"><xsl:apply-templates/></div>'
+        .'</details>';
+
+    public function __construct(protected SettingsRepositoryInterface $settings, protected Container $container)
+    {
     }
 
     public function __invoke(Configurator $configurator): void
     {
-        $settings = $this->settings;
+        $this->container->make('cache.filestore')->forever(self::STAMP, bin2hex(random_bytes(8)));
 
-        if ($settings->get('tryhackx-advanced-pages.bbcode_table', true)) {
+        if ($this->settings->get('tryhackx-advanced-pages.bbcode_table')) {
             $configurator->BBCodes->addCustom('[table]{TEXT}[/table]', '<table class="AdvancedPages-table">{TEXT}</table>');
             $configurator->BBCodes->addCustom('[tr]{TEXT}[/tr]', '<tr>{TEXT}</tr>');
-            $configurator->BBCodes->addCustom('[th]{TEXT}[/th]', '<th>{TEXT}</th>');
-            $configurator->BBCodes->addCustom('[td]{TEXT}[/td]', '<td>{TEXT}</td>');
-        }
 
-        if ($settings->get('tryhackx-advanced-pages.bbcode_spoiler', true)) {
-            $tag = $configurator->tags->add('SPOILER');
-            $tag->attributes->add('title');
-            $tag->attributes['title']->required = false;
-
-            if ($settings->get('tryhackx-advanced-pages.replace_forum_spoiler')) {
-                $tag->template =
-                    '<details class="AdvancedPages-spoiler" data-spoiler="1">' .
-                        '<summary>' .
-                            '<span class="AdvancedPages-spoilerIcon"><i class="fas fa-eye"></i></span> ' .
-                            '<span class="AdvancedPages-spoilerTitle">' .
-                                '<xsl:choose>' .
-                                    '<xsl:when test="@title">Spoiler: <xsl:value-of select="@title"/></xsl:when>' .
-                                    '<xsl:otherwise>Spoiler</xsl:otherwise>' .
-                                '</xsl:choose>' .
-                            '</span>' .
-                        '</summary>' .
-                        '<div class="AdvancedPages-spoilerContent"><xsl:apply-templates/></div>' .
-                    '</details>';
-            } else {
-                $tag->template =
-                    '<details class="spoiler" data-s9e-livepreview-ignore-attrs="open"><xsl:apply-templates/></details>';
+            foreach (['th', 'td'] as $cell) {
+                $configurator->BBCodes->addCustom(
+                    "[$cell align={CHOICE=left,center,right,justify?}]{TEXT}[/$cell]",
+                    "<$cell><xsl:if test=\"@align\"><xsl:attribute name=\"style\">text-align:<xsl:value-of select=\"@align\"/></xsl:attribute></xsl:if>{TEXT}</$cell>"
+                );
             }
-
-            $bbcode = $configurator->BBCodes->add('SPOILER');
-            $bbcode->defaultAttribute = 'title';
         }
 
-        if ($settings->get('tryhackx-advanced-pages.bbcode_center', true)) {
+        if ($this->settings->get('tryhackx-advanced-pages.bbcode_spoiler')) {
+            $tag = $configurator->tags->add('SPOILER');
+            $tag->attributes->add('title')->required = false;
+            $tag->template = $this->settings->get('tryhackx-advanced-pages.replace_forum_spoiler')
+                ? self::OWN_SPOILER
+                : '<xsl:choose><xsl:when test="@page">'.self::OWN_SPOILER.'</xsl:when><xsl:otherwise>'.self::SPOILER.'</xsl:otherwise></xsl:choose>';
+            $configurator->BBCodes->add('SPOILER')->defaultAttribute = 'title';
+        }
+
+        if ($this->settings->get('tryhackx-advanced-pages.bbcode_center')) {
             $configurator->BBCodes->addCustom('[center]{TEXT}[/center]', '<div style="text-align:center">{TEXT}</div>');
         }
     }
