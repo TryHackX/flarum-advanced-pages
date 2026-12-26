@@ -1,6 +1,6 @@
 # Advanced Pages
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg) [![Latest Stable Version](https://img.shields.io/packagist/v/tryhackx/flarum-advanced-pages.svg)](https://packagist.org/packages/tryhackx/flarum-advanced-pages)
+![License](https://img.shields.io/badge/license-MIT-blue.svg) [![Latest Stable Version](https://img.shields.io/packagist/v/tryhackx/flarum-advanced-pages.svg)](https://packagist.org/packages/tryhackx/flarum-advanced-pages) [![Donate: XMR · BTC · ETH](https://img.shields.io/badge/donate-XMR%20%C2%B7%20BTC%20%C2%B7%20ETH-f26822.svg)](https://github.com/TryHackX/flarum-advanced-pages#support-the-project)
 
 A [Flarum](https://flarum.org) extension for **pages of your own**: rules, guides, landing pages, small tools and menu links, written in Markdown, BBCode, plain text, HTML or PHP.
 
@@ -187,8 +187,10 @@ A page at the top level can have its own CSS for the breadcrumbs of everything b
 
 ## Development
 
+This part is only for people who change the code. **The tests run on a throw-away database of their own (SQLite, unless you choose another one), never on the database of a forum.** An installed extension uses the database of your forum, and `php flarum migrate` makes its tables there.
+
 ```sh
-composer install && composer test:setup && composer test     # SQLite by default
+composer install && composer test:setup && composer test
 cd js && npm ci && npm test && npm run build
 ```
 
