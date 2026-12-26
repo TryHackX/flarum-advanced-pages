@@ -83,8 +83,10 @@ return [
         ->default('tryhackx-advanced-pages.search', false)
         ->default('tryhackx-advanced-pages.seo', true)
         ->default('tryhackx-advanced-pages.authors_need_approval', true)
+        ->default('tryhackx-advanced-pages.edit_bar', 'button')
         ->serializeToForum('tryhackx-advanced-pages.replace_forum_spoiler', 'tryhackx-advanced-pages.replace_forum_spoiler', 'boolval')
         ->serializeToForum('tryhackx-advanced-pages.code_buttons_in_posts', 'tryhackx-advanced-pages.code_buttons_in_posts', 'boolval')
         ->serializeToForum('advancedPagesToc', 'tryhackx-advanced-pages.toc', 'boolval')
+        ->serializeToForum('advancedPagesEditBar', 'tryhackx-advanced-pages.edit_bar', fn ($kind): string => in_array($kind, ['bar', 'off'], true) ? $kind : 'button')
         ->serializeToForum('advancedPagesSearch', 'tryhackx-advanced-pages.search', 'boolval'),
 ];

@@ -23,6 +23,11 @@ tryhackx-advanced-pages:
       drag_hint: "Zum Neuanordnen ziehen – auf eine Seite ziehen, um sie darunter einzufügen"
 
     settings:
+      edit_bar: 'Bearbeiten auf der Seite'
+      edit_bar_help: 'Was Personen mit Bearbeitungsrecht auf der Seite sehen. Leser sehen es nie.'
+      edit_bar_button: 'Eine kleine Schaltfläche neben dem Titel'
+      edit_bar_bar: 'Eine Leiste über der Seite, die sagt, wer sie sieht'
+      edit_bar_off: 'Nichts, nur über das Panel'
       bbcode_table: "[table] [tr] [th] [td] — Tabellen"
       bbcode_spoiler: "[spoiler] — Spoiler/Details"
       bbcode_center: "[center] — Text zentrieren"

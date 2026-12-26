@@ -20,6 +20,40 @@
   }
 }
 
+.AdvancedPages-hero > .container {
+  position: relative;
+}
+
+.AdvancedPages-corner {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  translate: 0 -50%;
+
+  &-limit {
+    opacity: 0.6;
+  }
+
+  .Button {
+    color: inherit;
+    opacity: 0.6;
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+    }
+  }
+
+  @media @phone {
+    top: -22px;
+    inset-inline-end: 6px;
+    translate: none;
+  }
+}
+
 .AdvancedPages-breadcrumbs {
   margin-bottom: 16px;
   font-size: 14px;

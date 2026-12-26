@@ -19,6 +19,11 @@ tryhackx-advanced-pages:
       seo_help: Dodaje do źródła strony jej główny adres, tytuł, opis, obrazek i treść. Wyłącz, jeśli robi to już inne rozszerzenie.
       authors_need_approval: Strony autorów czekają na zatwierdzenie
       authors_need_approval_help: Strona zapisana przez kogoś, kto może tworzyć strony, ale nie może nimi zarządzać, zostaje szkicem, aż opublikuje ją osoba zarządzająca stronami.
+      edit_bar: 'Edycja prosto ze strony'
+      edit_bar_help: 'Co widzą na stronie osoby, które mogą ją edytować. Czytelnicy nigdy tego nie widzą.'
+      edit_bar_button: 'Mały przycisk przy tytule'
+      edit_bar_bar: 'Pas nad stroną, który mówi, kto ją widzi'
+      edit_bar_off: 'Nic, tylko z panelu'
       bbcode_table: "[table] [tr] [th] [td]: tabele"
       bbcode_table_help: Działa na stronach i w postach.
       bbcode_spoiler: "[spoiler]: pole otwierane kliknięciem"

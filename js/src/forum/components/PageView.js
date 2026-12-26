@@ -4,7 +4,7 @@ import Icon from 'flarum/common/components/Icon';
 import Link from 'flarum/common/components/Link';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Page from 'flarum/common/components/Page';
-import PageBar from './PageBar';
+import PageBar, { barKind } from './PageBar';
 import PageNavigation from './PageNavigation';
 import TableOfContents from './TableOfContents';
 import addCodeToolbar from '../addCodeToolbar';
@@ -187,9 +187,14 @@ export default class PageView extends Page {
               {this.page ? this.page.title() : t(this.failure ? this.failure + '_title' : 'loading')}
             </h1>
           </div>
+          {barKind() === 'button' && this.bar()}
         </div>
       </header>
     );
+  }
+
+  bar() {
+    return this.page && this.page.canEdit() && <PageBar page={this.page} onedit={() => this.edit()} />;
   }
 
   failed() {
@@ -211,7 +216,7 @@ export default class PageView extends Page {
     const links = page.navigation();
 
     return [
-      page.canEdit() && <PageBar page={page} onedit={() => this.edit()} />,
+      barKind() === 'bar' && this.bar(),
       css && <style className="AdvancedPages-treeStyle">{css}</style>,
       this.breadcrumbs(),
       this.headings.length >= HEADINGS_FOR_CONTENTS && <TableOfContents headings={this.headings} />,

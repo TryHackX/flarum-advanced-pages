@@ -35,6 +35,12 @@ export default [
     .setting(setting('search', 'readers'))
     .setting(setting('seo', 'readers'))
     .setting(setting('authors_need_approval', 'authors'))
+    .setting(() => ({
+      ...setting('edit_bar', 'authors')(),
+      type: 'select',
+      options: { button: t('settings.edit_bar_button'), bar: t('settings.edit_bar_bar'), off: t('settings.edit_bar_off') },
+      default: 'button',
+    }))
     .customSetting(
       () => (
         <Alert dismissible={false} type={app.data.advancedPages.phpPages === 'on' ? 'warning' : undefined}>

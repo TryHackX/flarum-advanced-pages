@@ -23,6 +23,11 @@ tryhackx-advanced-pages:
       drag_hint: "Arrastrar para reordenar — suelte sobre una página para anidarla como subpágina"
 
     settings:
+      edit_bar: 'Editar desde la página'
+      edit_bar_help: 'Lo que ven en la página quienes pueden editarla. Los lectores nunca lo ven.'
+      edit_bar_button: 'Un botón pequeño junto al título'
+      edit_bar_bar: 'Una barra sobre la página que dice quién la ve'
+      edit_bar_off: 'Nada, solo desde el panel'
       bbcode_table: "[table] [tr] [th] [td] — Tablas"
       bbcode_spoiler: "[spoiler] — Contenido oculto"
       bbcode_center: "[center] — Centrar texto"

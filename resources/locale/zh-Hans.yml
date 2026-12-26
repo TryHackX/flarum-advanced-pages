@@ -23,6 +23,11 @@ tryhackx-advanced-pages:
       drag_hint: "拖动可调整顺序；拖到另一页面上可设为其子页面"
 
     settings:
+      edit_bar: '直接在页面上编辑'
+      edit_bar_help: '有编辑权限的人在页面上看到的内容。读者看不到。'
+      edit_bar_button: '标题旁的小按钮'
+      edit_bar_bar: '页面上方的横条，说明谁能看到'
+      edit_bar_off: '不显示，只能在面板中编辑'
       bbcode_table: "[table] [tr] [th] [td] — 表格"
       bbcode_spoiler: "[spoiler] — 剧透 / 折叠内容"
       bbcode_center: "[center] — 文字居中"

@@ -40,6 +40,7 @@ source before you send.
 
 **For writers**
 - One editor in the panel and on the forum: formatting buttons, a preview made by the same code as the page, full screen with the preview beside the text, Ctrl+S.
+- A small button by the title of a page opens the editor. In the panel it can be changed to a bar that says who sees the page, or switched off. Readers never see either.
 - Unsaved text is kept in the browser. When somebody else saved the page in the meantime, the editor asks before it overwrites anything.
 - The last 20 versions of every page.
 - An icon, a description and a picture for link previews.

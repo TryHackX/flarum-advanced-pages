@@ -23,6 +23,11 @@ tryhackx-advanced-pages:
       drag_hint: "Kéo để sắp xếp lại — thả lên một trang để lồng nó vào bên dưới trang đó"
 
     settings:
+      edit_bar: 'Sửa ngay trên trang'
+      edit_bar_help: 'Những gì người có quyền sửa thấy trên trang. Người đọc không bao giờ thấy.'
+      edit_bar_button: 'Nút nhỏ cạnh tiêu đề'
+      edit_bar_bar: 'Thanh phía trên trang cho biết ai xem được'
+      edit_bar_off: 'Không có gì, chỉ sửa từ bảng quản trị'
       bbcode_table: "[table] [tr] [th] [td] — Bảng"
       bbcode_spoiler: "[spoiler] — Spoiler/Chi tiết"
       bbcode_center: "[center] — Căn giữa văn bản"

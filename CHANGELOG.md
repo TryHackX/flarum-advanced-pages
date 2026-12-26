@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - 2026-12-26
+
+### Added
+- *Settings → Editing from the page*: what the people who can edit a page see on it. It can be a small button by the title, the bar above the page that says who sees it, or nothing.
+
+### Changed
+- **The small button is the default, so the bar above pages is gone** until you choose it. A page that is a draft, hidden or only for some people shows a small icon beside the button.
+
+### Fixed
+- The icons on the tabs of the panel are in line with their names.
+
 ## [2.6.0] - 2026-12-26
 
 Needs Flarum 2.1.
