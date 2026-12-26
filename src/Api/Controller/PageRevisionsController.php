@@ -32,7 +32,8 @@ class PageRevisionsController implements RequestHandlerInterface
             return new JsonResponse(['title' => $row->title, 'contentType' => $row->content_type, 'content' => $row->content]);
         }
 
-        $rows = $query->orderByDesc('id')->selectRaw('id, title, content_type, user_id, created_at, char_length(content) as size')->get();
+        $length = $this->db->getDriverName() === 'sqlite' ? 'length' : 'char_length';
+        $rows = $query->orderByDesc('id')->selectRaw("id, title, content_type, user_id, created_at, $length(content) as size")->get();
         $names = User::query()->findMany($rows->pluck('user_id')->filter()->unique())->mapWithKeys(fn (User $user): array => [$user->id => $user->display_name]);
 
         return new JsonResponse(['data' => $rows->map(fn (object $row): array => [
