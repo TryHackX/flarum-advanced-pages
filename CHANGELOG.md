@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.2] - 2026-12-27
+
+### Changed
+- The texts of the editor (`/api/advanced-pages-texts`) are given only to people who may open the editor.
+- When the views of the last 30 days cannot be counted, the log of the forum says why. The list of pages works as before.
+- The newest CodeMirror (the code editor) and highlight.js 11.13 (colours of code).
+- The package from Packagist contains the sources of the scripts (`js/src`), not only the built files.
+- The tools that build the scripts are up to date, `npm audit` reports nothing.
+- `composer.json` names the extensions that this one works with when they are there: BBCode, Markdown, Emoji, FoF Formatting, FoF SEO and Magnet Link.
+- A comment at `eval()` says again that it is there on purpose, that it is not a sandbox, and what protects it.
+- README: who can write PHP pages. The right is not in the panel, only the console of the server gives it to a group other than administrators.
+
 ## [2.7.1] - 2026-12-26
 
 ### Changed

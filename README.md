@@ -120,7 +120,11 @@ A suspended person, or one who has not confirmed the e-mail address, counts as a
 
 ## PHP pages
 
-A PHP page runs with **all rights of the forum on the server**. It is not a sandbox. Anybody who takes over an administrator account can write one, so close the lock once your pages are ready. In `config.php`:
+A PHP page runs with **all rights of the forum on the server**, through `eval`. This is what the type is for, and it is not a sandbox.
+
+Who can write one: administrators. The right is **not on the permissions page of the panel**, so nobody gives it away by a wrong click. Another group gets it only on the server: `php flarum advanced-pages:permission php GROUP --force`.
+
+Anybody who takes over an administrator account can write such a page too, so close the lock once your pages are ready, or at once if you do not use PHP pages. In `config.php`:
 
 ```php
 'advancedPages' => ['php' => 'locked'],
@@ -197,7 +201,7 @@ cd js && npm ci && npm test && npm run build
 - The migration of `parent_id` does not use `Migration::addColumns()`, which cannot make a foreign key.
 - `PinnedPages` works without the `icon` column: files of a new version run for a moment before its migrations.
 - `~"…"` in LESS keeps `max()` and `min()` for the browser.
-- `eval` in `PhpRenderer` is not protected by anything but permissions and the lock.
+- `eval` in `PhpRenderer` is there on purpose: it is the PHP page type. What protects it: the right `advancedPages.create.php`, which only the console gives, and the lock in `config.php`.
 - The first node of a page on the screen is an empty comment: Mithril remembers it, and the code buttons move the nodes that follow.
 - The editor goes full screen with `classList`, because Flarum adds a class of its own to the window and a changed `className()` would remove it.
 

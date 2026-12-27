@@ -2,7 +2,7 @@
 
 The files in `js/dist` contain the libraries below. Their licenses ask for these notices.
 
-## @codemirror/autocomplete 6.20.1, @codemirror/commands 6.10.3, @codemirror/lang-css 6.3.1, @codemirror/lang-html 6.4.11, @codemirror/lang-javascript 6.2.5, @codemirror/lang-php 6.0.2, @codemirror/language 6.12.3, @codemirror/lint 6.9.5, @codemirror/search 6.6.0, @codemirror/state 6.6.0, @codemirror/theme-one-dark 6.1.3, @codemirror/view 6.40.0, codemirror 6.0.2
+## @codemirror/autocomplete 6.20.1, @codemirror/commands 6.11.2, @codemirror/lang-css 6.3.1, @codemirror/lang-html 6.4.12, @codemirror/lang-javascript 6.2.5, @codemirror/lang-php 6.0.2, @codemirror/language 6.12.3, @codemirror/lint 6.9.5, @codemirror/search 6.6.0, @codemirror/state 6.7.6, @codemirror/theme-one-dark 6.1.3, @codemirror/view 6.44.5, codemirror 6.0.2
 
 ```
 MIT License
@@ -104,7 +104,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## highlight.js 11.11.1
+## highlight.js 11.13.0
 
 ```
 BSD 3-Clause License

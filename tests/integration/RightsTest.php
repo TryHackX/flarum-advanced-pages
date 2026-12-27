@@ -168,7 +168,13 @@ class RightsTest extends PagesTestCase
         $this->assertSame(['markdown'], $forum(self::AUTHOR)['types']);
         $this->assertSame(['bbcode', 'table', 'spoiler', 'center'], $forum(self::AUTHOR)['tools']);
 
-        $texts = $this->json($this->send($this->request('GET', '/api/advanced-pages-texts')));
+        $answer = fn (?int $asUser) => $this->send($this->request('GET', '/api/advanced-pages-texts', $asUser ? ['authenticatedAs' => $asUser] : []));
+
+        foreach ([[null, 403], [self::MEMBER, 403], [self::AUTHOR, 200], [self::MANAGER, 200], [self::ADMIN, 200]] as [$who, $status]) {
+            $this->assertStatus($status, $answer($who));
+        }
+
+        $texts = $this->json($answer(self::AUTHOR));
         $this->assertSame('Bold', $texts['tryhackx-advanced-pages.admin.toolbar.bold']);
         $this->assertSame([], preg_grep('/^tryhackx-advanced-pages\.admin\.(edit_page|toolbar)\./', array_keys($texts), PREG_GREP_INVERT));
     }

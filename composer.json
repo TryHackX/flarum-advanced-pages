@@ -57,7 +57,15 @@
                 "name": "fas fa-file-code",
                 "color": "#ffffff",
                 "backgroundColor": "#4a90d9"
-            }
+            },
+            "optional-dependencies": [
+                "flarum/bbcode",
+                "flarum/emoji",
+                "flarum/markdown",
+                "fof/formatting",
+                "fof/seo",
+                "tryhackx/flarum-magnet-link"
+            ]
         }
     },
     "minimum-stability": "dev",

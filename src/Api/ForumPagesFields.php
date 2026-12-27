@@ -37,7 +37,7 @@ class ForumPagesFields
      */
     protected function editor(User $actor): ?array
     {
-        $types = $actor->id ? array_values(array_filter(PageResource::CONTENT_TYPES, fn (string $type): bool => $actor->hasPermission("advancedPages.create.$type"))) : [];
+        $types = PageResource::creatableTypes($actor);
         $manages = $actor->hasPermission('advancedPages.manage');
 
         if (! $manages && ! $types) {

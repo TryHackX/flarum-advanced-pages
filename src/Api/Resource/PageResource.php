@@ -10,9 +10,11 @@ use Flarum\Api\Resource\AbstractDatabaseResource;
 use Flarum\Api\Schema;
 use Flarum\Api\Sort\SortColumn;
 use Flarum\Foundation\Config;
+use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\QueryException;
+use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Tobyz\JsonApiServer\Context;
 use TryHackX\AdvancedPages\Api\PageGuard;
@@ -37,6 +39,7 @@ class PageResource extends AbstractDatabaseResource
     protected PageHistory $history;
     protected PageSurroundings $surroundings;
     protected TranslatorInterface $translator;
+    protected LoggerInterface $logger;
     protected string $basePath;
 
     /**
@@ -54,10 +57,19 @@ class PageResource extends AbstractDatabaseResource
         $this->history = $container->make(PageHistory::class);
         $this->surroundings = $container->make(PageSurroundings::class);
         $this->translator = $container->make(TranslatorInterface::class);
+        $this->logger = $container->make(LoggerInterface::class);
         $this->basePath = $container->make(Config::class)->url()->getPath();
         $this->before = new \WeakMap();
 
         return $this;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function creatableTypes(User $actor): array
+    {
+        return $actor->id ? array_values(array_filter(self::CONTENT_TYPES, fn (string $type): bool => $actor->hasPermission("advancedPages.create.$type"))) : [];
     }
 
     public function type(): string
@@ -225,7 +237,8 @@ class PageResource extends AbstractDatabaseResource
 
             try {
                 return parent::results((clone $query)->select('advanced_pages.*')->selectSub($sum, 'recent_views'), $context);
-            } catch (QueryException) {
+            } catch (QueryException $e) {
+                $this->logger->warning('AdvancedPages: the views of the last 30 days could not be counted', ['exception' => $e]);
             }
         }
 

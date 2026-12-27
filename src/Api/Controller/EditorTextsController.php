@@ -2,11 +2,13 @@
 
 namespace TryHackX\AdvancedPages\Api\Controller;
 
+use Flarum\Http\RequestUtil;
 use Flarum\Locale\TranslatorInterface;
 use Laminas\Diactoros\Response\JsonResponse;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use TryHackX\AdvancedPages\Api\Resource\PageResource;
 
 class EditorTextsController implements RequestHandlerInterface
 {
@@ -18,6 +20,9 @@ class EditorTextsController implements RequestHandlerInterface
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
+        $actor = RequestUtil::getActor($request);
+        $actor->assertPermission($actor->hasPermission('advancedPages.manage') || PageResource::creatableTypes($actor) !== []);
+
         $texts = [];
 
         for ($catalogue = $this->translator->getCatalogue(); $catalogue !== null; $catalogue = $catalogue->getFallbackCatalogue()) {
