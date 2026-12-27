@@ -89,7 +89,7 @@ Out of the box only administrators can create and change pages.
 | Permission | Where to give it | What it allows |
 |---|---|---|
 | Create plain text, BBCode, Markdown, redirections | Panel | Write pages of that type and change one's own. |
-| Create HTML, PHP | Console | The same, but the author can run code in the browser of every reader, or on your server. |
+| Create HTML, PHP | Panel, after a warning | The same, but the author can run code in the browser of every reader (HTML) or on your server (PHP). Only administrators have it until you give it to a group. |
 | Manage Advanced Pages | Panel | See, change, order, publish and delete all pages. Changing HTML and PHP pages also needs the permission for that type. |
 | View spoiler content | Panel | Read closed `[spoiler]` boxes. Others get a notice; the text is not sent to them. Members have it by default. |
 
@@ -122,9 +122,9 @@ A suspended person, or one who has not confirmed the e-mail address, counts as a
 
 A PHP page runs with **all rights of the forum on the server**, through `eval`. This is what the type is for, and it is not a sandbox.
 
-Who can write one: administrators. The right is **not on the permissions page of the panel**, so nobody gives it away by a wrong click. Another group gets it only on the server: `php flarum advancedpages:permission grant GROUP php --force`.
+Administrators can write them at once. You can give this right to other groups in the panel: *Advanced Pages*, tab *Permissions*. The panel warns and asks you to confirm it, because whoever writes a PHP page can run any code on your server, as soon as the page is saved.
 
-Anybody who takes over an administrator account can write such a page too, so close the lock once your pages are ready, or at once if you do not use PHP pages. In `config.php`:
+There is also a lock for those who want one. Nobody can then write or change a PHP page, not even somebody who took over an administrator account. In `config.php`:
 
 ```php
 'advancedPages' => ['php' => 'locked'],
@@ -201,7 +201,7 @@ cd js && npm ci && npm test && npm run build
 - The migration of `parent_id` does not use `Migration::addColumns()`, which cannot make a foreign key.
 - `PinnedPages` works without the `icon` column: files of a new version run for a moment before its migrations.
 - `~"…"` in LESS keeps `max()` and `min()` for the browser.
-- `eval` in `PhpRenderer` is there on purpose: it is the PHP page type. What protects it: the right `advancedPages.create.php`, which only the console gives, and the lock in `config.php`.
+- `eval` in `PhpRenderer` is there on purpose: it is the PHP page type. What protects it: the right `advancedPages.create.php`, which only administrators have until they give it to a group after a warning, and the lock in `config.php`.
 - The first node of a page on the screen is an empty comment: Mithril remembers it, and the code buttons move the nodes that follow.
 - The editor goes full screen with `classList`, because Flarum adds a class of its own to the window and a changed `className()` would remove it.
 

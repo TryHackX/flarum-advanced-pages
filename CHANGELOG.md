@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.0] - 2026-12-27
+
+### New
+- **The panel decides which groups create which pages, HTML and PHP too.** Both are now in the *Permissions* tab next to the other types. Before you give one of them to a group, the panel says what its members will be able to do and asks you to confirm. Until now only a command on the server could do this.
+
+### Changed
+- The panel no longer asks anybody to edit `config.php`. Administrators write PHP pages from the start; the lock in that file stays for those who want it.
+- When PHP pages are closed in `config.php`, the list of types says so instead of showing PHP in grey without a word.
+
 ## [2.7.3] - 2026-12-27
 
 ### Fixed

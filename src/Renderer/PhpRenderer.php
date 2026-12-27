@@ -72,9 +72,9 @@ class PhpRenderer implements RendererInterface
     /**
      * Runs the PHP of the page with eval(). This is by design: it is what the PHP page type is for, and it is NOT a sandbox.
      * The code has all rights of the web server process, so publishing a PHP page equals putting a .php file on the server.
-     * That is why the permission `advancedPages.create.php` is deliberately missing from the admin panel: only the console of
-     * the server can give it to a group other than administrators (see PermissionCommand). `'advancedPages' => ['php' => 'locked']`
-     * in config.php closes the writing of PHP pages for everybody, administrators included (see PhpPagesLock).
+     * Only administrators write PHP pages, unless an administrator gives the permission `advancedPages.create.php` to another
+     * group: the panel warns and asks to confirm it (CodePermissionDropdown.js), the console needs --force (PermissionCommand).
+     * `'advancedPages' => ['php' => 'locked']` in config.php closes the writing of PHP pages for everybody (see PhpPagesLock).
      */
     protected function execute(Page $page, ?User $actor, ?string $csrfToken): void
     {

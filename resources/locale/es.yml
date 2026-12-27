@@ -7,6 +7,11 @@ tryhackx-advanced-pages:
       create_bbcode_label: "Crear páginas: BBCode"
       create_markdown_label: "Crear páginas: Markdown"
       create_redirect_label: "Crear páginas: Redirección"
+      create_html_label: "Crear páginas: HTML"
+      create_php_label: "Crear páginas: PHP"
+      confirm_html: "Quien escribe páginas HTML puede ejecutar scripts en el navegador de todos los que las abren, también de los administradores. Da este permiso solo a personas de confianza."
+      confirm_php: "Quien escribe páginas PHP puede ejecutar cualquier código en tu servidor: leer la base de datos, cambiar y borrar archivos. Funciona en cuanto se guarda la página, incluso antes de que alguien la apruebe. Da este permiso solo a personas en las que confías como en ti."
+      confirm_button: "Dar el permiso"
 
     pages:
       create_button: "Nueva página"
@@ -47,6 +52,7 @@ tryhackx-advanced-pages:
       content_type_label: "Tipo de contenido"
       type_text: "Texto plano"
       type_redirect: "Redirección"
+      type_php_closed: "PHP (cerrado en config.php)"
       content_label: "Contenido"
       redirect_url_label: "URL de destino"
       redirect_url_help: "Indica el destino al que se enviará a los visitantes. Use una dirección web completa (ej. https://ejemplo.com) o una ruta de este foro (ej. /tags). Fije la página para añadirla como enlace en el menú de navegación."

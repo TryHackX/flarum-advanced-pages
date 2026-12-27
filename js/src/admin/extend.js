@@ -3,6 +3,7 @@ import Alert from 'flarum/common/components/Alert';
 import Extend from 'flarum/common/extenders';
 import LinkButton from 'flarum/common/components/LinkButton';
 import AdvancedPagesPage from './components/AdvancedPagesPage';
+import CodePermissionDropdown from './components/CodePermissionDropdown';
 import commonExtend from '../common/extend';
 
 const PREFIX = 'tryhackx-advanced-pages.';
@@ -18,6 +19,10 @@ const setting = (name, section) => () => ({
   help: t(`settings.${name}_help`),
 });
 const permission = (icon, label, name) => () => ({ icon, permission: 'advancedPages.' + name, label: t(`permissions.${label}_label`) });
+const codePermission = (icon, type) => () => ({
+  ...permission(icon, 'create_' + type, 'create.' + type)(),
+  setting: () => <CodePermissionDropdown permission={'advancedPages.create.' + type} type={type} />,
+});
 
 export default [
   ...commonExtend,
@@ -43,8 +48,8 @@ export default [
     }))
     .customSetting(
       () => (
-        <Alert dismissible={false} type={app.data.advancedPages.phpPages === 'on' ? 'warning' : undefined}>
-          {t('php.' + app.data.advancedPages.phpPages, { code: <code>{"'advancedPages' => ['php' => 'locked']"}</code> })}{' '}
+        <Alert dismissible={false} type={app.data.advancedPages.phpPages === 'on' ? undefined : 'warning'}>
+          {t('php.' + app.data.advancedPages.phpPages, { code: <code>{`'advancedPages' => ['php' => '${app.data.advancedPages.phpPages}']`}</code> })}{' '}
           <a href={README + '#php-pages'} target="_blank" rel="noopener">
             {t('php.more')}
           </a>
@@ -79,5 +84,7 @@ export default [
     .permission(permission('fas fa-code', 'create_bbcode', 'create.bbcode'), 'start', 66)
     .permission(permission('fab fa-markdown', 'create_markdown', 'create.markdown'), 'start', 65)
     .permission(permission('fas fa-external-link-alt', 'create_redirect', 'create.redirect'), 'start', 64)
+    .permission(codePermission('fab fa-html5', 'html'), 'start', 63)
+    .permission(codePermission('fab fa-php', 'php'), 'start', 62)
     .permission(permission('fas fa-eye-slash', 'view_spoilers', 'viewSpoilers'), 'view', 90),
 ];

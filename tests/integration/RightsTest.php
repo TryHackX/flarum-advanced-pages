@@ -72,6 +72,23 @@ class RightsTest extends PagesTestCase
     }
 
     #[Test]
+    public function an_administrator_chooses_in_the_panel_who_writes_html_and_php_pages(): void
+    {
+        $give = fn (string $type, array $groups, int $asUser = self::ADMIN) => $this->send($this->request('POST', '/api/permission', ['authenticatedAs' => $asUser, 'json' => ['permission' => "advancedPages.create.$type", 'groupIds' => $groups]]));
+
+        foreach (['html', 'php'] as $type) {
+            $page = $this->text(['slug' => "new-$type", 'contentType' => $type, 'content' => '<b>Hello</b>']);
+
+            $this->assertStatus(403, $this->save(null, $page, self::AUTHOR));
+            $this->assertStatus(403, $give($type, ['11'], self::MANAGER));
+            $this->assertStatus(204, $give($type, ['11']));
+            $this->assertStatus(201, $this->save(null, $page, self::AUTHOR));
+            $this->assertStatus(204, $give($type, []));
+            $this->assertStatus(403, $this->save(null, ['slug' => "second-$type"] + $page, self::AUTHOR));
+        }
+    }
+
+    #[Test]
     public function the_lock_in_config_php_stops_new_and_changed_php_pages(): void
     {
         $page = $this->page('program', ['content_type' => 'php', 'content' => '<?= 6 * 7 ?>']);

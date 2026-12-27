@@ -36,9 +36,9 @@ tryhackx-advanced-pages:
       code_buttons_in_posts_help: Na stronach bloki kodu mają te przyciski zawsze.
 
     php:
-      "on": "Strony PHP można tu pisać i zmieniać. Kto przejmie konto administratora, uruchomi wtedy własny kod na serwerze. Żeby zamknąć tę drogę, dopisz {code} w config.php."
-      locked: Strony PHP działają, ale ich kodu nie da się tu napisać ani zmienić. Zamek jest ustawiony w config.php.
-      "off": Strony PHP w ogóle się nie wykonują. Tak ustawiono w config.php.
+      "on": "Strony HTML i PHP piszą administratorzy. Inne grupy dostają to prawo w zakładce Uprawnienia."
+      locked: "Strony PHP działają, ale ich kodu nie da się napisać ani zmienić, bo w config.php jest wpis {code}. Usuń go, żeby je odblokować."
+      "off": "Strony PHP w ogóle się nie wykonują, bo w config.php jest wpis {code}. Usuń go, żeby je włączyć."
       more: Więcej
 
     support:
@@ -51,6 +51,11 @@ tryhackx-advanced-pages:
       create_bbcode_label: "Tworzenie stron: BBCode"
       create_markdown_label: "Tworzenie stron: Markdown"
       create_redirect_label: "Tworzenie stron: Przekierowanie"
+      create_html_label: "Tworzenie stron: HTML"
+      create_php_label: "Tworzenie stron: PHP"
+      confirm_html: "Kto pisze strony HTML, może uruchomić skrypt w przeglądarce każdego, kto je otworzy, także administratora. Daj to prawo tylko osobom, którym ufasz."
+      confirm_php: "Kto pisze strony PHP, może uruchomić na serwerze dowolny kod: odczytać bazę, zmienić i skasować pliki. Działa to od razu po zapisaniu strony, także zanim ktoś ją zatwierdzi. Daj to prawo tylko osobom, którym ufasz jak sobie."
+      confirm_button: Daj prawo
 
     pages:
       create_button: Utwórz stronę
@@ -122,6 +127,7 @@ tryhackx-advanced-pages:
       content_type_label: Typ treści
       type_text: Zwykły tekst
       type_redirect: Przekierowanie
+      type_php_closed: PHP (zamknięte w config.php)
       content_label: Treść
       raw: Tekst
       preview: Podgląd

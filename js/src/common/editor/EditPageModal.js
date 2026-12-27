@@ -293,7 +293,8 @@ export default class EditPageModal extends FormModal {
 
   contentTab() {
     const { form, rights } = this;
-    const locked = form.contentType === 'php' && rights.phpPages !== 'on';
+    const closed = rights.phpPages !== 'on';
+    const locked = form.contentType === 'php' && closed;
     const redirect = form.contentType === 'redirect';
     const types = rights.types.includes(form.contentType) ? rights.types : [form.contentType, ...rights.types];
 
@@ -307,8 +308,8 @@ export default class EditPageModal extends FormModal {
           (attrs) => (
             <select className="FormControl" {...attrs} onchange={(e) => (form.contentType = e.target.value)}>
               {types.map((type) => (
-                <option value={type} disabled={type === 'php' && rights.phpPages !== 'on' && form.contentType !== 'php'}>
-                  {TYPE_NAMES[type] || t('type_' + type)}
+                <option value={type} disabled={type === 'php' && closed && form.contentType !== 'php'}>
+                  {type === 'php' && closed ? t('type_php_closed') : TYPE_NAMES[type] || t('type_' + type)}
                 </option>
               ))}
             </select>
