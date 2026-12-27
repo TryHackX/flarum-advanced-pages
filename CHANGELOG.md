@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.2] - 2026-12-27
+
+### Changed
+- **Pinned pages no longer read the list of all pages.** To put several pinned pages in order, the forum read the place of every page there is, each time somebody opened it. Now it reads only the pages above the pinned ones, and nothing more when the pinned pages are at the top level. The order is the same as before.
+
 ## [2.8.1] - 2026-12-27
 
 ### Changed

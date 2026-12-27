@@ -182,11 +182,38 @@ class ReadingTest extends PagesTestCase
         $top = $this->page('top', ['is_pinned' => true, 'position' => 5]);
         $this->assertSame([['top'], 1], $nav());
 
-        $secret = $this->page('secret', ['is_hidden' => true]);
-        $this->page('orphan', ['is_pinned' => true, 'parent_id' => $secret->id]);
         $this->page('inner', ['is_pinned' => true, 'parent_id' => $top->id, 'position' => 1]);
         $this->page('first', ['is_pinned' => true, 'position' => 2]);
+        $this->assertSame([['first', 'top', 'inner'], 1], $nav(), 'the page above is pinned too');
+
+        $secret = $this->page('secret', ['is_hidden' => true]);
+        $this->page('orphan', ['is_pinned' => true, 'parent_id' => $secret->id]);
         $this->assertSame([['first', 'top', 'inner', 'orphan'], 2], $nav());
+    }
+
+    #[Test]
+    public function the_order_of_pinned_pages_reads_only_the_pages_above_them(): void
+    {
+        $nav = function (): array {
+            [$asked, $body] = $this->asked('/api');
+
+            foreach ($asked as $sql) {
+                $this->assertMatchesRegularExpression('/(.is_pinned. = |.id. in \()/', $sql, 'nothing reads every page');
+            }
+
+            return [array_column(json_decode($body, true)['data']['attributes']['advancedPagesPinned'], 'slug'), count($asked)];
+        };
+
+        $this->page('other');
+        $last = $this->page('last', ['position' => 9]);
+        $branch = $this->page('branch', ['parent_id' => $last->id]);
+        $this->page('leaf', ['is_pinned' => true, 'parent_id' => $branch->id]);
+        $this->page('late', ['is_pinned' => true, 'position' => 10]);
+        $this->page('early', ['is_pinned' => true, 'position' => 8]);
+        $this->assertSame([['early', 'leaf', 'late'], 3], $nav());
+
+        $this->database()->table('advanced_pages')->where('id', $last->id)->update(['parent_id' => $branch->id]);
+        $this->assertSame([['early', 'late', 'leaf'], 3], $nav(), 'a loop in old data does not hang');
     }
 
     #[Test]

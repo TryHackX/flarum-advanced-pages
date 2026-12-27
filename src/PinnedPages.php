@@ -10,7 +10,7 @@ use Illuminate\Support\Collection;
 
 class PinnedPages
 {
-    protected const COLUMNS = ['id', 'title', 'slug', 'icon', 'pinned_icon', 'pinned_label'];
+    protected const COLUMNS = ['id', 'parent_id', 'title', 'slug', 'icon', 'pinned_icon', 'pinned_label'];
 
     public function __construct(protected ?User $actor = null)
     {
@@ -22,7 +22,7 @@ class PinnedPages
     public function forNav(): array
     {
         $pinned = $this->pinned();
-        $places = $pinned->count() > 1 ? $this->placesInTree() : [];
+        $places = $this->placesInTree($this->withPagesAbove($pinned->pluck('parent_id', 'id')));
 
         return $pinned
             ->sortBy(fn (object $page): int => $places[$page->id] ?? 0)
@@ -40,7 +40,7 @@ class PinnedPages
      */
     protected function pinned(): Collection
     {
-        $query = $this->visible()->where('is_pinned', true)->toBase();
+        $query = $this->inOrder()->where('is_pinned', true)->toBase();
 
         try {
             return (clone $query)->get(self::COLUMNS);
@@ -50,11 +50,27 @@ class PinnedPages
     }
 
     /**
+     * @param Collection<int, int|null> $parentOf page id => the page above it
+     * @return Collection<int, int|null> the same with all the pages on the way to the top, one query for each level
+     */
+    protected function withPagesAbove(Collection $parentOf): Collection
+    {
+        $asked = $parentOf->keys();
+
+        while ($parentOf->count() > 1 && ($above = $parentOf->filter()->diff($asked))->isNotEmpty()) {
+            $asked = $asked->merge($above)->unique();
+            $parentOf = $this->inOrder()->whereKey($asked->all())->toBase()->pluck('parent_id', 'id');
+        }
+
+        return $parentOf;
+    }
+
+    /**
+     * @param Collection<int, int|null> $parentOf page id => the page above it, in the order of the panel
      * @return array<int, int> page id => its place when the tree is read from top to bottom
      */
-    protected function placesInTree(): array
+    protected function placesInTree(Collection $parentOf): array
     {
-        $parentOf = $this->visible()->orderBy('position')->orderBy('title')->toBase()->pluck('parent_id', 'id');
         $childrenOf = $parentOf->keys()->groupBy(fn (int $id): int => (int) $parentOf[$id]);
         $places = [];
         $walk = function (int $parentId) use (&$walk, &$places, $childrenOf): void {
@@ -78,8 +94,8 @@ class PinnedPages
     /**
      * @return Builder<Page>
      */
-    protected function visible(): Builder
+    protected function inOrder(): Builder
     {
-        return Page::query()->whereVisibleTo($this->actor ?? new Guest());
+        return Page::query()->whereVisibleTo($this->actor ?? new Guest())->orderBy('position')->orderBy('title');
     }
 }
