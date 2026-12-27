@@ -81,9 +81,6 @@ class Page extends AbstractModel
     }
 
     /**
-     * @return Page[]
-     */
-    /**
      * @return array<int, int> the ids of every page below this one
      */
     public function descendantIds(): array
@@ -100,6 +97,9 @@ class Page extends AbstractModel
         return $found;
     }
 
+    /**
+     * @return Page[] from the top of the tree down to the parent
+     */
     public function ancestors(): array
     {
         return $this->ancestorChain();
@@ -121,38 +121,14 @@ class Page extends AbstractModel
             return $this->ancestorChainCache;
         }
 
-        if ($this->parent_id === null) {
-            return $this->ancestorChainCache = [];
-        }
-
-        $parentOf = static::query()->pluck('parent_id', 'id')->all();
-
-        $ids = [];
-        $seen = [(int) $this->id => true];
-        $cursor = (int) $this->parent_id;
-
-        while (! isset($seen[$cursor])) {
-            $seen[$cursor] = true;
-            array_unshift($ids, $cursor);
-
-            $next = $parentOf[$cursor] ?? null;
-            if ($next === null) {
-                break;
-            }
-            $cursor = (int) $next;
-        }
-
-        if (! $ids) {
-            return $this->ancestorChainCache = [];
-        }
-
-        $byId = static::query()->findMany($ids)->keyBy('id');
-
         $chain = [];
-        foreach ($ids as $id) {
-            if (isset($byId[$id])) {
-                $chain[] = $byId[$id];
-            }
+        $seen = [(int) $this->id => true];
+        $parentId = $this->parent_id;
+
+        while ($parentId !== null && ! isset($seen[$parentId]) && $parent = static::query()->find($parentId)) {
+            $seen[$parentId] = true;
+            array_unshift($chain, $parent);
+            $parentId = $parent->parent_id;
         }
 
         return $this->ancestorChainCache = $chain;

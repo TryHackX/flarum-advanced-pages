@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.1] - 2026-12-27
+
+### Changed
+- **Pinned pages cost one small query.** A page pinned for one group no longer makes the forum read the whole list of pages for everybody else, only to show them nothing.
+- Breadcrumbs read only the pages above the open one. Until now they read the parents of all pages.
+- The text for search engines and for readers without JavaScript comes from the page that is already drawn. HTML pages are not read from the database and drawn a second time.
+- PHP pages give this text too. Their code still runs once.
+
 ## [2.8.0] - 2026-12-27
 
 ### New

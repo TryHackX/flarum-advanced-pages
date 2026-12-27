@@ -146,6 +146,95 @@ class ReadingTest extends PagesTestCase
         $this->assertStringContainsString('noindex', $raw);
     }
 
+    /**
+     * @return array{array<int, string>, string} the queries that read pages, and the answer
+     */
+    protected function asked(string $address, ?int $asUser = null): array
+    {
+        $this->app();
+        $asked = [];
+        $this->database()->listen(function ($query) use (&$asked): void {
+            if (preg_match('/from .?advanced_pages\b/', $query->sql)) {
+                $asked[] = $query->sql;
+            }
+        });
+        $response = $this->send($this->request('GET', $address, $asUser ? ['authenticatedAs' => $asUser] : []));
+        $this->assertStatus(200, $response);
+
+        return [$asked, (string) $response->getBody()];
+    }
+
+    #[Test]
+    public function pinned_pages_cost_one_query_until_their_order_matters(): void
+    {
+        $nav = function (?int $asUser = null): array {
+            [$asked, $body] = $this->asked('/api', $asUser);
+
+            return [array_column(json_decode($body, true)['data']['attributes']['advancedPagesPinned'], 'slug'), count($asked)];
+        };
+
+        $this->page('ordinary');
+        $this->assertSame([[], 1], $nav());
+        $this->page('staff', ['is_pinned' => true, 'visible_groups' => [10]]);
+        $this->assertSame([[], 1], $nav(), 'a page for one group costs the others nothing more');
+        $this->assertSame([['staff'], 1], $nav(self::MANAGER));
+
+        $top = $this->page('top', ['is_pinned' => true, 'position' => 5]);
+        $this->assertSame([['top'], 1], $nav());
+
+        $secret = $this->page('secret', ['is_hidden' => true]);
+        $this->page('orphan', ['is_pinned' => true, 'parent_id' => $secret->id]);
+        $this->page('inner', ['is_pinned' => true, 'parent_id' => $top->id, 'position' => 1]);
+        $this->page('first', ['is_pinned' => true, 'position' => 2]);
+        $this->assertSame([['first', 'top', 'inner', 'orphan'], 2], $nav());
+    }
+
+    #[Test]
+    public function the_way_up_reads_only_the_pages_above(): void
+    {
+        $a = $this->page('a', ['breadcrumbs_css' => 'nav{color:red}']);
+        $b = $this->page('b', ['parent_id' => $a->id]);
+        $c = $this->page('c', ['parent_id' => $b->id]);
+        $this->page('d', ['parent_id' => $c->id]);
+        [$asked, $body] = $this->asked('/api/advanced-pages-by-slug/d');
+        $page = json_decode($body, true)['data']['attributes'];
+
+        $this->assertSame(['a', 'b', 'c'], array_column($page['ancestors'], 'slug'));
+        $this->assertSame('nav{color:red}', $page['treeBreadcrumbsCss']);
+
+        foreach ($asked as $sql) {
+            $this->assertStringContainsString(' where ', $sql, 'nothing reads every page');
+        }
+
+        $this->database()->table('advanced_pages')->where('id', $a->id)->update(['parent_id' => $c->id]);
+        $this->assertSame(['a', 'b', 'c'], array_column($this->show('d')['ancestors'], 'slug'), 'a loop in old data does not hang');
+        $this->assertSame(['b', 'c'], array_column($this->show('a')['ancestors'], 'slug'));
+    }
+
+    #[Test]
+    public function search_engines_get_the_words_without_a_second_reading(): void
+    {
+        $GLOBALS['advanced_pages_runs'] = 0;
+        $this->page('plain');
+        $this->page('raw', ['content_type' => 'html', 'content' => '<b>Raw</b> text']);
+        $this->page('program', ['content_type' => 'php', 'content' => '<b>Run <?php echo ++$GLOBALS["advanced_pages_runs"]; ?></b><script>var hush = 1;</script>']);
+        $this->page('leave', ['content_type' => 'redirect', 'content' => '/p/plain', 'redirect_immediate' => false]);
+        $words = fn (string $body): string => preg_match('#<noscript id="flarum-content">(.*?)</noscript>#s', $body, $found) ? trim(preg_replace('/\s+/', ' ', strip_tags($found[1]))) : '';
+
+        [$plain] = $this->asked('/p/plain');
+        [$raw, $body] = $this->asked('/p/raw');
+        $this->assertStringContainsString('Raw text', $words($body));
+        $this->assertCount(count($plain), $raw);
+
+        [$program, $body] = $this->asked('/p/program');
+        $this->assertStringContainsString('Run 1', $words($body));
+        $this->assertStringNotContainsString('hush', $words($body));
+        $this->assertSame(1, $GLOBALS['advanced_pages_runs']);
+        $this->assertCount(count($plain), $program);
+
+        $this->assertStringNotContainsString('/p/plain', $words($this->asked('/p/leave')[1]));
+    }
+
     #[Test]
     public function people_are_counted_once_and_robots_never(): void
     {

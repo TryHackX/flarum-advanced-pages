@@ -8,7 +8,6 @@ use Flarum\Frontend\Document;
 use Flarum\Http\UrlGenerator;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Psr\Http\Message\ServerRequestInterface as Request;
-use TryHackX\AdvancedPages\Page;
 use TryHackX\AdvancedPages\Renderer\PageRenderer;
 use TryHackX\AdvancedPages\Renderer\RedirectRenderer;
 
@@ -49,7 +48,7 @@ class PageContent
             }
 
             if ($this->settings->get('tryhackx-advanced-pages.seo') && ! $this->extensions->isEnabled('fof-seo')) {
-                $this->describe($document, $page, (int) $apiDocument->data->id);
+                $this->describe($document, $page);
             }
         }
 
@@ -58,13 +57,15 @@ class PageContent
         return $document;
     }
 
-    protected function describe(Document $document, object $page, int $id): void
+    protected function describe(Document $document, object $page): void
     {
         $address = $this->url->to('forum')->path('p/'.$page->slug);
         $document->canonicalUrl = $address;
-        $document->content = in_array($page->contentType, self::SAFE, true)
-            ? $page->contentHtml
-            : htmlspecialchars($this->renderer->words(Page::query()->findOrFail($id)), ENT_QUOTES, 'UTF-8');
+        $document->content = match (true) {
+            in_array($page->contentType, self::SAFE, true) => $page->contentHtml,
+            $page->contentType === 'redirect' => '',
+            default => htmlspecialchars($this->renderer->plain((string) $page->contentHtml), ENT_QUOTES, 'UTF-8'),
+        };
 
         $tags = array_filter([
             'og:type' => 'article',

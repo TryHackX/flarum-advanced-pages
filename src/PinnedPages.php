@@ -4,12 +4,13 @@ namespace TryHackX\AdvancedPages;
 
 use Flarum\User\Guest;
 use Flarum\User\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 
 class PinnedPages
 {
-    protected const COLUMNS = ['id', 'parent_id', 'position', 'title', 'slug', 'icon', 'is_pinned', 'pinned_icon', 'pinned_label'];
+    protected const COLUMNS = ['id', 'title', 'slug', 'icon', 'pinned_icon', 'pinned_label'];
 
     public function __construct(protected ?User $actor = null)
     {
@@ -20,31 +21,26 @@ class PinnedPages
      */
     public function forNav(): array
     {
-        if (! Page::query()->where('is_pinned', true)->exists()) {
-            return [];
-        }
+        $pinned = $this->pinned();
+        $places = $pinned->count() > 1 ? $this->placesInTree() : [];
 
-        $nav = [];
-
-        foreach ($this->inTreeOrder($this->rows()) as $page) {
-            if ($page->is_pinned) {
-                $nav[] = [
-                    'title' => (string) ($page->pinned_label ?? '') !== '' ? $page->pinned_label : $page->title,
-                    'slug' => $page->slug,
-                    'icon' => $page->pinned_icon ?: ($page->icon ?? null) ?: null,
-                ];
-            }
-        }
-
-        return $nav;
+        return $pinned
+            ->sortBy(fn (object $page): int => $places[$page->id] ?? 0)
+            ->map(fn (object $page): array => [
+                'title' => (string) $page->pinned_label !== '' ? $page->pinned_label : $page->title,
+                'slug' => $page->slug,
+                'icon' => $page->pinned_icon ?: ($page->icon ?? null) ?: null,
+            ])
+            ->values()
+            ->all();
     }
 
     /**
      * @return Collection<int, object>
      */
-    protected function rows(): Collection
+    protected function pinned(): Collection
     {
-        $query = Page::query()->whereVisibleTo($this->actor ?? new Guest())->orderBy('position')->orderBy('title')->toBase();
+        $query = $this->visible()->where('is_pinned', true)->toBase();
 
         try {
             return (clone $query)->get(self::COLUMNS);
@@ -54,24 +50,36 @@ class PinnedPages
     }
 
     /**
-     * @param Collection<int, object> $pages
-     * @return array<int, object>
+     * @return array<int, int> page id => its place when the tree is read from top to bottom
      */
-    protected function inTreeOrder(Collection $pages): array
+    protected function placesInTree(): array
     {
-        $childrenOf = $pages->groupBy(fn (object $page): int => (int) $page->parent_id);
-        $ordered = [];
-        $walk = function (int $parentId) use (&$walk, &$ordered, $childrenOf): void {
-            foreach ($childrenOf->get($parentId, []) as $page) {
-                if (! isset($ordered[$page->id])) {
-                    $ordered[$page->id] = $page;
-                    $walk((int) $page->id);
+        $parentOf = $this->visible()->orderBy('position')->orderBy('title')->toBase()->pluck('parent_id', 'id');
+        $childrenOf = $parentOf->keys()->groupBy(fn (int $id): int => (int) $parentOf[$id]);
+        $places = [];
+        $walk = function (int $parentId) use (&$walk, &$places, $childrenOf): void {
+            foreach ($childrenOf->get($parentId, []) as $id) {
+                if (! isset($places[$id])) {
+                    $places[$id] = count($places);
+                    $walk($id);
                 }
             }
         };
 
         $walk(0);
 
-        return array_values($ordered + $pages->keyBy('id')->all());
+        foreach ($parentOf->keys() as $id) {
+            $places[$id] ??= count($places);
+        }
+
+        return $places;
+    }
+
+    /**
+     * @return Builder<Page>
+     */
+    protected function visible(): Builder
+    {
+        return Page::query()->whereVisibleTo($this->actor ?? new Guest());
     }
 }

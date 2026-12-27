@@ -37,11 +37,12 @@ class PageRenderer
 
     public function words(Page $page): string
     {
-        if (in_array($page->content_type, ['php', 'redirect'], true)) {
-            return '';
-        }
+        return in_array($page->content_type, ['php', 'redirect'], true) ? '' : $this->plain($this->render($page));
+    }
 
-        $html = preg_replace('#<(script|style|pre|template|noscript)\b.*?</\1>#is', ' ', $this->render($page)) ?? '';
+    public function plain(string $html): string
+    {
+        $html = preg_replace('#<(script|style|pre|template|noscript)\b.*?</\1>#is', ' ', $html) ?? '';
         $html = preg_replace('#<span class="AdvancedPages-spoilerLocked">.*?</span>#s', ' ', $html) ?? '';
         $text = html_entity_decode(strip_tags(str_replace('<', ' <', $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
