@@ -122,7 +122,7 @@ A suspended person, or one who has not confirmed the e-mail address, counts as a
 
 A PHP page runs with **all rights of the forum on the server**, through `eval`. This is what the type is for, and it is not a sandbox.
 
-Who can write one: administrators. The right is **not on the permissions page of the panel**, so nobody gives it away by a wrong click. Another group gets it only on the server: `php flarum advanced-pages:permission php GROUP --force`.
+Who can write one: administrators. The right is **not on the permissions page of the panel**, so nobody gives it away by a wrong click. Another group gets it only on the server: `php flarum advancedpages:permission grant GROUP php --force`.
 
 Anybody who takes over an administrator account can write such a page too, so close the lock once your pages are ready, or at once if you do not use PHP pages. In `config.php`:
 
