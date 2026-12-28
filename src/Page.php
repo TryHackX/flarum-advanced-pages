@@ -5,8 +5,11 @@ namespace TryHackX\AdvancedPages;
 use Flarum\Database\AbstractModel;
 use Flarum\Database\ScopeVisibilityTrait;
 use Flarum\User\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Query\JoinClause;
 
 /**
  * @property int $id
@@ -38,6 +41,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Page extends AbstractModel
 {
     use ScopeVisibilityTrait;
+
+    public const LEVELS_PER_QUERY = 5;
+
     protected $table = 'advanced_pages';
 
     public $timestamps = true;
@@ -98,6 +104,26 @@ class Page extends AbstractModel
     }
 
     /**
+     * Reads these pages together with the pages above them, LEVELS_PER_QUERY levels in one query: every join climbs one level
+     * by the primary key. It is not a recursive query, because MySQL 5.7, which Flarum still supports, does not know them.
+     *
+     * @param Builder<self> $query
+     * @param array<int, int> $ids
+     */
+    public function scopeWithPagesAbove(Builder $query, array $ids): void
+    {
+        $base = $query->getQuery();
+        $way = $base->newQuery()->from('advanced_pages as level_1')->whereIn('level_1.id', $ids)->select('level_1.id as step_1');
+
+        for ($level = 2; $level <= self::LEVELS_PER_QUERY; $level++) {
+            $way->leftJoin("advanced_pages as level_$level", "level_$level.id", '=', 'level_'.($level - 1).'.parent_id')->addSelect("level_$level.id as step_$level");
+        }
+
+        $steps = array_map(fn (int $level) => $base->raw($base->getGrammar()->wrap("way.step_$level")), range(1, self::LEVELS_PER_QUERY));
+        $query->joinSub($way, 'way', fn (JoinClause $join) => $join->whereIn('advanced_pages.id', $steps));
+    }
+
+    /**
      * @return Page[] from the top of the tree down to the parent
      */
     public function ancestors(): array
@@ -113,6 +139,8 @@ class Page extends AbstractModel
     }
 
     /**
+     * One query is enough here: the loop asks again only when the tree is deeper than LEVELS_PER_QUERY levels.
+     *
      * @return Page[]
      */
     protected function ancestorChain(): array
@@ -123,9 +151,16 @@ class Page extends AbstractModel
 
         $chain = [];
         $seen = [(int) $this->id => true];
+        $read = new Collection();
         $parentId = $this->parent_id;
 
-        while ($parentId !== null && ! isset($seen[$parentId]) && $parent = static::query()->find($parentId)) {
+        while ($parentId !== null && ! isset($seen[$parentId])) {
+            $read = $read->has($parentId) ? $read : static::query()->withPagesAbove([$parentId])->get(['advanced_pages.*'])->keyBy('id');
+
+            if (! $parent = $read->get($parentId)) {
+                break;
+            }
+
             $seen[$parentId] = true;
             array_unshift($chain, $parent);
             $parentId = $parent->parent_id;

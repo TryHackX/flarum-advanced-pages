@@ -154,7 +154,7 @@ class ReadingTest extends PagesTestCase
         $this->app();
         $asked = [];
         $this->database()->listen(function ($query) use (&$asked): void {
-            if (preg_match('/from .?advanced_pages\b/', $query->sql)) {
+            if (preg_match('/from .?\w*advanced_pages\b/', $query->sql)) {
                 $asked[] = $query->sql;
             }
         });
@@ -210,10 +210,42 @@ class ReadingTest extends PagesTestCase
         $this->page('leaf', ['is_pinned' => true, 'parent_id' => $branch->id]);
         $this->page('late', ['is_pinned' => true, 'position' => 10]);
         $this->page('early', ['is_pinned' => true, 'position' => 8]);
-        $this->assertSame([['early', 'leaf', 'late'], 3], $nav());
+        $this->assertSame([['early', 'leaf', 'late'], 2], $nav());
 
+        $deep = $branch;
+
+        foreach (range(1, 5) as $level) {
+            $deep = $this->page("deep-$level", ['parent_id' => $deep->id]);
+        }
+
+        $bud = $this->page('bud', ['is_pinned' => true, 'parent_id' => $deep->id]);
+        $this->assertSame([['early', 'bud', 'leaf', 'late'], 2], $nav(), 'a deeper tree costs the same');
+
+        $this->database()->table('advanced_pages')->where('id', $branch->id)->update(['is_hidden' => true]);
+        $this->assertSame([['early', 'late', 'bud', 'leaf'], 2], $nav(), 'under a hidden page the place in the tree is not known');
+
+        $this->database()->table('advanced_pages')->where('id', $branch->id)->update(['is_hidden' => false]);
+        $this->database()->table('advanced_pages')->where('id', $bud->id)->delete();
         $this->database()->table('advanced_pages')->where('id', $last->id)->update(['parent_id' => $branch->id]);
-        $this->assertSame([['early', 'late', 'leaf'], 3], $nav(), 'a loop in old data does not hang');
+        $this->assertSame([['early', 'late', 'leaf'], 2], $nav(), 'a loop in old data does not hang');
+    }
+
+    #[Test]
+    public function pinned_pages_keep_their_order_in_a_tree_deeper_than_one_query_reads(): void
+    {
+        $this->page('last', ['is_pinned' => true, 'position' => 9]);
+        $deep = $this->page('level-1', ['position' => 5]);
+
+        foreach (range(2, 2 * Page::LEVELS_PER_QUERY + 3) as $level) {
+            $deep = $this->page("level-$level", ['parent_id' => $deep->id]);
+        }
+
+        $this->database()->table('advanced_pages')->where('id', $deep->id)->update(['is_pinned' => true]);
+        $this->page('early', ['is_pinned' => true, 'position' => 1]);
+        [$asked, $body] = $this->asked('/api');
+
+        $this->assertSame(['early', $deep->slug, 'last'], array_column(json_decode($body, true)['data']['attributes']['advancedPagesPinned'], 'slug'));
+        $this->assertLessThan(6, count($asked));
     }
 
     #[Test]
@@ -233,9 +265,28 @@ class ReadingTest extends PagesTestCase
             $this->assertStringContainsString(' where ', $sql, 'nothing reads every page');
         }
 
+        $this->assertCount(count($this->asked('/api/advanced-pages-by-slug/b')[0]), $asked, 'three pages above cost as much as one');
+
         $this->database()->table('advanced_pages')->where('id', $a->id)->update(['parent_id' => $c->id]);
         $this->assertSame(['a', 'b', 'c'], array_column($this->show('d')['ancestors'], 'slug'), 'a loop in old data does not hang');
         $this->assertSame(['b', 'c'], array_column($this->show('a')['ancestors'], 'slug'));
+    }
+
+    #[Test]
+    public function every_page_above_is_known_in_a_tree_deeper_than_one_query_reads(): void
+    {
+        $slugs = array_map(fn (int $level): string => "level-$level", range(1, 2 * Page::LEVELS_PER_QUERY + 3));
+        $parent = null;
+
+        foreach ($slugs as $slug) {
+            $parent = $this->page($slug, ['parent_id' => $parent?->id, 'breadcrumbs_css' => $parent ? null : 'nav{color:red}']);
+        }
+
+        foreach ([1, 2, Page::LEVELS_PER_QUERY, Page::LEVELS_PER_QUERY + 1, Page::LEVELS_PER_QUERY + 2, count($slugs)] as $level) {
+            $page = $this->show("level-$level");
+            $this->assertSame(array_slice($slugs, 0, $level - 1), array_column($page['ancestors'], 'slug'));
+            $this->assertSame('nav{color:red}', $page['treeBreadcrumbsCss']);
+        }
     }
 
     #[Test]

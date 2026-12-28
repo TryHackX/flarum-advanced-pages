@@ -50,16 +50,19 @@ class PinnedPages
     }
 
     /**
+     * One query is enough here: the loop asks again only about a hidden page higher up or in a tree deeper than
+     * Page::LEVELS_PER_QUERY levels.
+     *
      * @param Collection<int, int|null> $parentOf page id => the page above it
-     * @return Collection<int, int|null> the same with all the pages on the way to the top, one query for each level
+     * @return Collection<int, int|null> the same with all the pages on the way to the top
      */
     protected function withPagesAbove(Collection $parentOf): Collection
     {
         $asked = $parentOf->keys();
 
-        while ($parentOf->count() > 1 && ($above = $parentOf->filter()->diff($asked))->isNotEmpty()) {
+        while ($parentOf->count() > 1 && ($above = $parentOf->filter()->diff($asked)->diff($parentOf->keys()))->isNotEmpty()) {
             $asked = $asked->merge($above)->unique();
-            $parentOf = $this->inOrder()->whereKey($asked->all())->toBase()->pluck('parent_id', 'id');
+            $parentOf = $this->inOrder()->withPagesAbove($asked->all())->toBase()->pluck('parent_id', 'id');
         }
 
         return $parentOf;

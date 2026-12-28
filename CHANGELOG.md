@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.3] - 2026-12-28
+
+### Changed
+- **Breadcrumbs and pinned pages need fewer queries in a deep tree.** One query reads up to five levels of pages at once. Until now every level was a separate query: with six pages above the open one it took six of them, now it takes two. The breadcrumbs, the order of pinned pages and the rights are the same as before, however deep the tree is.
+
+### For developers
+- `HtmlRenderer` now says in the code why the HTML of a page is not cleaned. Raw HTML is what this type of page is for. Only administrators write such pages until they give the right to a group in the panel, which warns them first. Everybody else has Markdown and BBCode, which are safe.
+
 ## [2.8.2] - 2026-12-27
 
 ### Changed
