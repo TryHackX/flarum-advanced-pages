@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.4] - 2026-12-28
+
+### Fixed
+- **Icons are back in the preview of the editor.** Font Awesome icons in the text of a page were empty in the preview, although the finished page had them: the browser refused the font, because the preview was cut off from the address of the forum. This works with the icons that come with Flarum and with those from a CDN. A Font Awesome Kit is a script, so its icons still show only on the finished page. As before, scripts do not run in the preview, and links and forms in it lead nowhere.
+
+### Changed
+- **Moving a page under another one reads fewer pages.** To make sure that a page does not end up below itself, the forum read the whole tree of pages. Now it reads only the pages above the new place. Nothing changes in what is allowed.
+
 ## [2.8.3] - 2026-12-28
 
 ### Changed

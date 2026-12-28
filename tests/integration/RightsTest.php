@@ -176,6 +176,23 @@ class RightsTest extends PagesTestCase
     }
 
     #[Test]
+    public function a_loop_is_refused_in_a_deep_tree_and_other_moves_are_not(): void
+    {
+        $pages = [$this->page('level-1')];
+
+        for ($level = 2; $level <= 8; $level++) {
+            $pages[] = $this->page("level-$level", ['parent_id' => end($pages)->id]);
+        }
+
+        $aside = $this->page('aside', ['parent_id' => $pages[0]->id]);
+
+        $this->assertStatus(422, $this->save($pages[0]->id, ['parentId' => $pages[7]->id]));
+        $this->assertStatus(422, $this->save($pages[2]->id, ['parentId' => $pages[5]->id]));
+        $this->assertStatus(200, $this->save($pages[2]->id, ['parentId' => $aside->id]));
+        $this->assertStatus(200, $this->save($pages[7]->id, ['parentId' => $pages[0]->id]));
+    }
+
+    #[Test]
     public function the_editor_gets_what_it_needs_and_readers_get_nothing(): void
     {
         $forum = fn (?int $asUser): mixed => $this->json($this->send($this->request('GET', '/api', $asUser ? ['authenticatedAs' => $asUser] : [])))['data']['attributes']['advancedPagesEditor'];

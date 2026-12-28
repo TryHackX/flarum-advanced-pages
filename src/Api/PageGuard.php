@@ -8,6 +8,7 @@ use Flarum\Foundation\ValidationException;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\User\Exception\PermissionDeniedException;
 use Flarum\User\User;
+use Illuminate\Database\Eloquent\Collection;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Tobyz\JsonApiServer\Exception\ConflictException;
 use TryHackX\AdvancedPages\Page;
@@ -131,11 +132,13 @@ class PageGuard
             return;
         }
 
-        if (! Page::query()->whereVisibleTo($actor)->whereKey($page->parent_id)->exists()) {
+        $parent = Page::query()->whereVisibleTo($actor)->find($page->parent_id, ['id', 'parent_id']);
+
+        if ($parent === null) {
             throw new ValidationException(['parentId' => $this->text('parent_missing')]);
         }
 
-        if ($page->exists && in_array((int) $page->parent_id, [(int) $page->id, ...$page->descendantIds()], true)) {
+        if ($page->exists && (new Collection([$parent, ...$parent->ancestors()]))->contains($page)) {
             throw new ValidationException(['parentId' => $this->text('parent_below')]);
         }
     }

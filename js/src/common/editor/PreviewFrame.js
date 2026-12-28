@@ -67,11 +67,12 @@ export default class PreviewFrame extends Component {
   document() {
     const root = document.documentElement;
     const css = editorRights().forumCss || [...document.styleSheets].map((sheet) => sheet.href).find((href) => /\/forum.*\.css/.test(href || ''));
+    const sheets = [css && new URL(css, location.href), document.querySelector('link[as="style"][rel="stylesheet"]')?.href].filter(Boolean);
     const attributes = ['data-theme', 'dir', 'lang'].map((name) => (root.hasAttribute(name) ? ` ${name}="${root.getAttribute(name)}"` : '')).join('');
 
     return (
       `<!doctype html><html${attributes}><head><meta charset="utf-8"><base target="_blank">` +
-      (css ? `<link rel="stylesheet" href="${new URL(css, location.href)}">` : '') +
+      sheets.map((sheet) => `<link rel="stylesheet" href="${sheet}">`).join('') +
       '<style>body{margin:0;padding:15px;background:var(--body-bg);min-height:0}</style></head>' +
       `<body><div class="AdvancedPages-content">${this.html}</div></body></html>`
     );
@@ -80,7 +81,7 @@ export default class PreviewFrame extends Component {
   view() {
     return (
       <div className="AdvancedPages-preview">
-        {this.html === null && !this.failed ? <LoadingIndicator /> : <iframe sandbox="" srcdoc={this.document()} title={t('preview')} />}
+        {this.html === null && !this.failed ? <LoadingIndicator /> : <iframe sandbox="allow-same-origin" srcdoc={this.document()} title={t('preview')} />}
         {this.failed && <p className="AdvancedPages-previewNote">{t('preview_failed')}</p>}
         {this.attrs.form.contentType === 'html' && <p className="AdvancedPages-previewNote helpText">{t('preview_inert')}</p>}
       </div>
